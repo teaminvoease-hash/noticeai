@@ -215,23 +215,23 @@ test('profile and administrator account changes cannot create duplicate login id
 });
 test('client-scoped Excel import, repeat preparation and client fees',async()=>{
  const row={name:'Supplier',address:'Mumbai',totalDueAmount:500.25,invoiceAmount:900,gstin:'27AAPFU0939F1ZV',invoiceNumber:'INV-22',lastInvoiceDate:'2025-03-31'}
- const upload=()=>call(client,'post','/api/recipient-import',{rows:[row,{...row,name:'Another supplier'}]})
+ const upload=()=>call(client,'post','/api/recipient-import',{rows:Array.from({length:200},(_,i)=>({...row,name:'Supplier '+i}))})
  const result=await upload()
  assert.equal(result.status,200,result.text)
  const ids=result.body.data.map(r=>r._id)
- assert.equal(ids.length,2)
+ assert.equal(ids.length,200)
  assert.deepEqual((await upload()).body.data.map(r=>r._id).sort(),ids.slice().sort())
  assert.equal((await call(other,'post','/api/recipient-requests',{ids})).status,404)
  const prepare=confirmation=>call(client,'post','/api/recipient-requests',{ids,confirmation})
  const preview=(await prepare()).body.data
- assert.equal(preview.rows.length,2)
+ assert.equal(preview.rows.length,200)
  assert.equal((await prepare('stale')).status,409)
  const batch=(await prepare(preview.token)).body.data
  assert.ok(batch)
  assert.equal((await prepare(preview.token)).status,409)
  assert.ok((await prepare()).body.data.rows.every(r=>r.existing))
  const notices=(await client.get('/api/client-portal/workflow')).body.data.filter(n=>n.batchId===batch)
- assert.equal(notices.length,2)
+ assert.equal(notices.length,200)
  assert.equal(notices[0].batchDue,500.25)
  assert.equal(notices[0].batchGstin,'27AAPFU0939F1ZV')
  assert.equal(notices[0].paymentStatus,'Pending')

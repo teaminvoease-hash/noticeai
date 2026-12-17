@@ -988,8 +988,8 @@ const updateClientProfile = async (req, res) => {
   }
 };
 
-function invoiceFields(body) {
-  const {normalize}=require('../recipientSheet.mjs');
+async function invoiceFields(body) {
+  const {normalize}=await import('../recipientSheet.mjs');
   const {gstin,invoiceNumber,invoiceAmount}=normalize({...body,totalDueAmount:body.totalDueAmount||1});
   return {gstin,invoiceNumber,invoiceAmount};
 }
@@ -1021,7 +1021,7 @@ const createDefaulter = async (req, res) => {
       phone: String(phone || "").trim(),
       companyName: String(companyName || "").trim(),
       address: String(address || "").trim(),
-      ...invoiceFields(req.body), totalDueAmount: Number(totalDueAmount || 0),
+      ...await invoiceFields(req.body), totalDueAmount: Number(totalDueAmount || 0),
       lastInvoiceDate: String(lastInvoiceDate || "").trim(),
     });
 
@@ -1092,7 +1092,7 @@ const updateDefaulter = async (req, res) => {
         phone: String(phone || "").trim(),
         companyName: String(companyName || "").trim(),
         address: String(address || "").trim(),
-        $unset: { importKey: 1 }, ...invoiceFields(req.body), totalDueAmount: Number(totalDueAmount || 0),
+        $unset: { importKey: 1 }, ...await invoiceFields(req.body), totalDueAmount: Number(totalDueAmount || 0),
         lastInvoiceDate: String(lastInvoiceDate || "").trim(),
       },
       { new: true }

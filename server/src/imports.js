@@ -2,7 +2,6 @@ const router = require("express").Router();
 const crypto = require("node:crypto");
 const mongoose = require("mongoose");
 const { allow, wrap, fail, ClientDefaulter } = require("./access");
-const { normalize } = require("./recipientSheet.mjs");
 router.get(
   "/notice-fee",
   allow("client"),
@@ -17,6 +16,7 @@ router.post(
   "/recipient-import",
   allow("client"),
   wrap(async (req, res) => {
+    const {normalize}=await import("./recipientSheet.mjs");
     const { rows } = req.body,
       clientId = req.session.user.id;
     if (!Array.isArray(rows) || !rows.length || rows.length > 200)
@@ -93,6 +93,7 @@ router.post(
   "/recipient-requests",
   allow("client"),
   wrap(async (req, res) => {
+    const {normalize}=await import("./recipientSheet.mjs");
     const { ids, confirmation } = req.body,
       clientId = req.session.user.id;
     if (
