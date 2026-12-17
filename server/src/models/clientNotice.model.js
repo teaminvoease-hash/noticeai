@@ -26,6 +26,8 @@ const clientNoticeSchema = new Schema(
     clientUpdateNote: String,
     nextUpdateAt: Date,
     handoffUpdatedBy: String,
+    batchId: String, batchKey: { type: String, unique: true, sparse: true },
+    batchInvoice: String, batchDue: Number, batchGstin: String,
     intakeDraftId: { type: String, unique: true, sparse: true },
     draftRevision: { type: Number, default: 0 },
     signedFile: String,

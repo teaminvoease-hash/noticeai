@@ -988,6 +988,11 @@ const updateClientProfile = async (req, res) => {
   }
 };
 
+function invoiceFields(body) {
+  const {normalize}=require('../recipientSheet.mjs');
+  const {gstin,invoiceNumber,invoiceAmount}=normalize({...body,totalDueAmount:body.totalDueAmount||1});
+  return {gstin,invoiceNumber,invoiceAmount};
+}
 const createDefaulter = async (req, res) => {
   try {
     const {
@@ -1001,10 +1006,10 @@ const createDefaulter = async (req, res) => {
       lastInvoiceDate,
     } = req.body;
 
-    if (!clientId || !name || !email || !phone || !companyName || !address || !lastInvoiceDate) {
+    if (!clientId || !name || !address) {
       return res.status(200).json({
         success: false,
-        message: "clientId, name, email, phone, companyName, address and lastInvoiceDate are required",
+        message: "Client, name and address are required",
       });
     }
 
@@ -1016,7 +1021,7 @@ const createDefaulter = async (req, res) => {
       phone: String(phone || "").trim(),
       companyName: String(companyName || "").trim(),
       address: String(address || "").trim(),
-      totalDueAmount: Number(totalDueAmount || 0),
+      ...invoiceFields(req.body), totalDueAmount: Number(totalDueAmount || 0),
       lastInvoiceDate: String(lastInvoiceDate || "").trim(),
     });
 
@@ -1063,10 +1068,10 @@ const updateDefaulter = async (req, res) => {
       lastInvoiceDate,
     } = req.body;
 
-    if (!clientId || !name || !email || !phone || !companyName || !address || !lastInvoiceDate) {
+    if (!clientId || !name || !address) {
       return res.status(200).json({
         success: false,
-        message: "clientId, name, email, phone, companyName, address and lastInvoiceDate are required",
+        message: "Client, name and address are required",
       });
     }
 
@@ -1087,7 +1092,7 @@ const updateDefaulter = async (req, res) => {
         phone: String(phone || "").trim(),
         companyName: String(companyName || "").trim(),
         address: String(address || "").trim(),
-        totalDueAmount: Number(totalDueAmount || 0),
+        $unset: { importKey: 1 }, ...invoiceFields(req.body), totalDueAmount: Number(totalDueAmount || 0),
         lastInvoiceDate: String(lastInvoiceDate || "").trim(),
       },
       { new: true }
@@ -1129,3 +1134,4 @@ module.exports = {
   getDefaulterById,
   updateDefaulter,
 };
+module.exports.generateNoticeWithFallback = generateNoticeWithFallback;

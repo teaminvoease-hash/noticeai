@@ -30,6 +30,7 @@ function createApp({sessionStore}={}){
  await storage.download(req.params.name,res)}));
  app.use('/api',require('./src/publicRoutes'));
  app.use('/api',require('./src/aiRoutes'));
+ app.use('/api',require('./src/imports'));
  app.use('/api',require('./src/casework'));
  app.use('/api',require('./src/professionalRoutes'));
  app.use('/api/authority',require('./src/authority'));

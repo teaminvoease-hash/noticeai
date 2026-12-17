@@ -54,9 +54,11 @@
     "react-quill": "npm:react-quill-new@^3.8.3",
     "react-redux": "^9.2.0",
     "react-router-dom": "^7.18.5",
+    "read-excel-file": "^9.3.29",
     "sanitize-html": "^2.17.0",
     "sweetalert2": "^11.26.0",
     "tailwind-merge": "^3.7.0",
+    "write-excel-file": "^4.1.18",
     "yauzl": "^3.4.0",
     "zod": "^4.6.7"
   },

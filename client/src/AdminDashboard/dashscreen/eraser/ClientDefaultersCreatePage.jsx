@@ -18,7 +18,7 @@ const ClientDefaultersCreatePage = () => {
     email: "",
     phone: "",
     companyName: "",
-    address: "",
+    address: "", gstin:"", invoiceNumber:"", invoiceAmount:"",
     totalDueAmount: "",
     lastInvoiceDate: "",
   });
@@ -49,6 +49,7 @@ const ClientDefaultersCreatePage = () => {
             email: data.email || "",
             phone: data.phone || "",
             companyName: data.companyName || "",
+            gstin:data.gstin||"", invoiceNumber:data.invoiceNumber||"", invoiceAmount:data.invoiceAmount??"",
             address: data.address || "",
             totalDueAmount: Number(data.totalDueAmount || 0),
             lastInvoiceDate: data.lastInvoiceDate || "",
@@ -83,15 +84,11 @@ const ClientDefaultersCreatePage = () => {
 
     if (
       !formData.name.trim() ||
-      !formData.email.trim() ||
-      !formData.phone.trim() ||
-      !formData.companyName.trim() ||
-      !formData.address.trim() ||
-      !formData.lastInvoiceDate.trim()
+      !formData.address.trim()
     ) {
       Swal.fire({
         title: "Missing Information",
-        text: "Please fill all required defaulter fields",
+        text: "Enter name and address",
         icon: "warning",
         confirmButtonColor: "#175c8f",
       });
@@ -106,6 +103,7 @@ const ClientDefaultersCreatePage = () => {
         email: formData.email.trim(),
         phone: formData.phone.trim(),
         companyName: formData.companyName.trim(),
+        gstin:formData.gstin, invoiceNumber:formData.invoiceNumber, invoiceAmount:formData.invoiceAmount,
         address: formData.address.trim(),
         totalDueAmount: Number(formData.totalDueAmount || 0),
         lastInvoiceDate: formData.lastInvoiceDate,
@@ -173,8 +171,11 @@ const ClientDefaultersCreatePage = () => {
           <label>Address</label>
           <input type="text" placeholder="Enter address" value={formData.address} onChange={(e) => handleChange("address", e.target.value)} />
 
+          <label>GSTIN</label><input value={formData.gstin} onChange={e=>handleChange("gstin",e.target.value.toUpperCase())}/>
+          <label>Invoice number</label><input value={formData.invoiceNumber} onChange={e=>handleChange("invoiceNumber",e.target.value)}/>
+          <label>Invoice value (₹)</label><input type="number" min="0.01" step="0.01" value={formData.invoiceAmount} onChange={e=>handleChange("invoiceAmount",e.target.value)}/>
           <label>Total Due Amount</label>
-          <input type="number" placeholder="Enter total due amount" value={formData.totalDueAmount} onChange={(e) => handleChange("totalDueAmount", e.target.value)} />
+          <input type="number" min="0" step="0.01" placeholder="Enter total due amount" value={formData.totalDueAmount} onChange={(e) => handleChange("totalDueAmount", e.target.value)} />
 
           <label>Last Invoice Date</label>
           <input type="date" value={formData.lastInvoiceDate} onChange={(e) => handleChange("lastInvoiceDate", e.target.value)} />

@@ -1,3 +1,4 @@
+import RecipientImport from "../../../RecipientImport";
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
@@ -7,6 +8,7 @@ import { END_POINT, METHODS } from "../../../helper/helper";
 
 const ClientDefaultersPage = () => {
   const { userData } = useSelector((store) => store.userReducer);
+  const [selected,setSelected]=useState([]);
   const [loading, setLoading] = useState(false);
   const [defaulters, setDefaulters] = useState([]);
   const [searchText, setSearchText] = useState("");
@@ -60,7 +62,7 @@ const ClientDefaultersPage = () => {
       if (!query) return true;
 
       return (
-        defaulterId.includes(query) ||
+        [item.gstin,item.address,item.invoiceNumber].some(v=>v?.toLowerCase().includes(query)) || defaulterId.includes(query) ||
         name.includes(query) ||
         email.includes(query) ||
         phone.includes(query) ||
@@ -73,9 +75,10 @@ const ClientDefaultersPage = () => {
     <ClientPortalLayout
       activeKey="defaulters"
       title="Recipients"
-      subtitle="Display and manage defaulter records created by your client account."
+      subtitle="Save recipients once and reuse them for future notices."
       actions={<><Link className="btn btn-light" to="/client-defaulters-create">Add Recipient</Link><Link className="btn btn-light" to="/client-dashboard">Dashboard</Link></>}
     >
+      <RecipientImport selected={selected} setSelected={setSelected} onSaved={rows=>{setDefaulters(old=>[...rows,...old.filter(r=>!rows.some(x=>x._id===r._id))]);setSearchText("");setCompanyFilter("all");setInvoiceDateFilter("")}}/>
       <article className="table-panel">
         <div className="search-row">
           <input
@@ -95,16 +98,17 @@ const ClientDefaultersPage = () => {
         <div className="table-scroll">
           <table className="crud-table">
             <thead>
-              <tr><th>Defaulter ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Company</th><th>Total Due Amount</th><th>Last Invoice Date</th><th>Edit</th></tr>
+              <tr><th><button className="tiny-btn" onClick={()=>setSelected(filteredDefaulters.slice(0,200).map(r=>r._id))}>Select up to 200</button></th><th>Recipient ID</th><th>Name</th><th>Address / GSTIN</th><th>Invoice</th><th>Email</th><th>Phone</th><th>Company</th><th>Total Due Amount</th><th>Last Invoice Date</th><th>Edit</th></tr>
             </thead>
             <tbody>
-              {loading ? <tr><td colSpan="8">Loading defaulters...</td></tr> : null}
-              {!loading && filteredDefaulters.length === 0 ? <tr><td colSpan="8">No defaulters found</td></tr> : null}
+              {loading ? <tr><td colSpan="11">Loading defaulters...</td></tr> : null}
+              {!loading && filteredDefaulters.length === 0 ? <tr><td colSpan="11">No defaulters found</td></tr> : null}
               {!loading && filteredDefaulters.map((item) => (
                 <tr key={item._id}>
+                  <td><input type="checkbox" aria-label={'Select '+item.name} checked={selected.includes(item._id)} disabled={selected.length>=200&&!selected.includes(item._id)} onChange={e=>setSelected(e.target.checked?[...selected,item._id]:selected.filter(id=>id!==item._id))}/></td>
                   <td>{item.defaulterId || "-"}</td>
                   <td>{item.name || "-"}</td>
-                  <td>{item.email || "-"}</td>
+                  <td>{item.address}<br/>{item.gstin}</td><td>{item.invoiceNumber}<br/>{item.invoiceAmount}</td><td>{item.email || "-"}</td>
                   <td>{item.phone || "-"}</td>
                   <td>{item.companyName || "-"}</td>
                   <td>{item.totalDueAmount || 0}</td>

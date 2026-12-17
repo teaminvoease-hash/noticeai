@@ -213,4 +213,33 @@ test('profile and administrator account changes cannot create duplicate login id
  const email='shared-login@example.test';const results=await Promise.all([call(client,'post','/api/client-portal/profile/'+clientUser._id,{email}),call(other,'post','/api/client-portal/profile/'+second._id,{email})]);assert.deepEqual(results.map(r=>r.status).sort(),[200,409]);assert.equal(await require('../server/src/access').Client.countDocuments({email}),1);
  const winner=results[0].status===200?clientUser._id:second._id;assert.equal((await require('../server/src/models/accountIdentity.model').findOne({role:'client',email})).accountId,String(winner));
 });
+test('client-scoped Excel import, repeat preparation and client fees',async()=>{
+ const row={name:'Supplier',address:'Mumbai',totalDueAmount:500.25,invoiceAmount:900,gstin:'27AAPFU0939F1ZV',invoiceNumber:'INV-22',lastInvoiceDate:'2025-03-31'}
+ const upload=()=>call(client,'post','/api/recipient-import',{rows:[row,{...row,name:'Another supplier'}]})
+ const result=await upload()
+ assert.equal(result.status,200,result.text)
+ const ids=result.body.data.map(r=>r._id)
+ assert.equal(ids.length,2)
+ assert.deepEqual((await upload()).body.data.map(r=>r._id).sort(),ids.slice().sort())
+ assert.equal((await call(other,'post','/api/recipient-requests',{ids})).status,404)
+ const prepare=confirmation=>call(client,'post','/api/recipient-requests',{ids,confirmation})
+ const preview=(await prepare()).body.data
+ assert.equal(preview.rows.length,2)
+ assert.equal((await prepare('stale')).status,409)
+ const batch=(await prepare(preview.token)).body.data
+ assert.ok(batch)
+ assert.equal((await prepare(preview.token)).status,409)
+ assert.ok((await prepare()).body.data.rows.every(r=>r.existing))
+ const notices=(await client.get('/api/client-portal/workflow')).body.data.filter(n=>n.batchId===batch)
+ assert.equal(notices.length,2)
+ assert.equal(notices[0].batchDue,500.25)
+ assert.equal(notices[0].batchGstin,'27AAPFU0939F1ZV')
+ assert.equal(notices[0].paymentStatus,'Pending')
+ assert.equal((await other.get('/api/client-portal/workflow')).body.data.some(n=>n.batchId===batch),false)
+ const fee={paymentScope:'per_client',clientId:String(clientUser._id),totalAmount:777,platformFee:77,advocateFee:700,status:'verified'}
+ assert.equal((await call(client,'post','/api/create-admin-payment',fee)).status,403)
+ assert.equal((await call(admin,'post','/api/create-admin-payment',fee)).body.success,true)
+ assert.equal((await client.get('/api/notice-fee')).body.data,777)
+ assert.notEqual((await other.get('/api/notice-fee')).body.data,777)
+})
 test('logout destroys the session',async()=>{assert.equal((await call(other,'post','/api/logout')).body.success,true);assert.equal((await other.get('/api/client-portal/notices')).status,401)});

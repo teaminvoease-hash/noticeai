@@ -79,9 +79,12 @@ const nav: Record<Role, NavItem[]> = {
     },
     {
       key: "defaulters",
-      label: "Recipients",
+      label: "Recipients & Excel",
       to: "/client-defaulters",
       icon: Users,
+    },
+    {
+      key: "batches", label: "Notice batches", to: "/client-batches", icon: Users,
     },
     {
       key: "createDefaulter",

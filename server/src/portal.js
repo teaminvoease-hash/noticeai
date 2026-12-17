@@ -28,7 +28,7 @@ router.use((req,res,next)=>{
 });
 const run=name=>wrap(C[name]);
 router.get('/workflow',wrap(async(req,res)=>{
- const u=req.session.user;const notices=await a.ClientNotice.find(u.role==='client'?{clientId:u.id}:u.role==='lawyer'?{lawyerId:u.id}:{}).select('_id noticeId clientId subject category paymentStatus status lawyerId lawyerName signedFile trackingId deliveryStatus createdAt updatedAt draftRevision professionalReview.policyVersion professionalReview.lawyerId professionalReview.revision professionalReview.reviewedAt professionalReview.checklist clientUpdateNote nextUpdateAt').sort({createdAt:-1}).lean();
+ const u=req.session.user;const notices=await a.ClientNotice.find(u.role==='client'?{clientId:u.id}:u.role==='lawyer'?{lawyerId:u.id}:{}).select('_id noticeId clientId batchId batchDue batchInvoice batchGstin defaulterName subject category paymentStatus status lawyerId lawyerName signedFile trackingId deliveryStatus createdAt updatedAt draftRevision professionalReview.policyVersion professionalReview.lawyerId professionalReview.revision professionalReview.reviewedAt professionalReview.checklist clientUpdateNote nextUpdateAt').sort({createdAt:-1}).lean();
  const clients=await a.Client.find({_id:{$in:[...new Set(notices.map(n=>n.clientId))]}}).select('name authorityLetter authorityStatus').lean();
  const documents=await a.ClientDocument.find({noticeId:{$in:notices.map(n=>n.noticeId)}}).lean();
  const advocates=await a.Lawyer.find({_id:{$in:[...new Set(notices.map(n=>n.lawyerId).filter(id=>require('mongoose').isValidObjectId(id)))]}}).select('status credentialReview').lean();const advocateMap=new Map(advocates.map(l=>[String(l._id),l]));

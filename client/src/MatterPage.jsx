@@ -1,3 +1,4 @@
+import NoticeFee from "./NoticeFee";
 import { useClientUpdates } from "./lib/notifications";
 import DeliveryPanel from "./components/platform/DeliveryPanel";
 import ProfessionalNotice from "./components/platform/ProfessionalNotice";
@@ -952,6 +953,7 @@ export default function MatterPage() {
             </p>
             {isClient && n.paymentStatus !== "Paid" && (
               <>
+                <NoticeFee/>
                 <p>
                   Authority approval and configured pricing are required before
                   the gateway can open. No payment is taken when you submit a
