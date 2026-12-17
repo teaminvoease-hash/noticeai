@@ -7,6 +7,7 @@ import { END_POINT, METHODS } from "../../../helper/helper";
 
 const ClientPayments = () => {
   const { userData } = useSelector((store) => store.userReducer);
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [payments, setPayments] = useState([]);
   const [searchText, setSearchText] = useState("");
@@ -15,7 +16,7 @@ const ClientPayments = () => {
 
   const clientId = useMemo(
     () => userData?._id || userData?.id || userData?.clientId || "",
-    [userData]
+    [userData],
   );
 
   const formatAmount = (amount) => {
@@ -40,6 +41,7 @@ const ClientPayments = () => {
 
   const loadPayments = useCallback(async () => {
     if (!clientId) return;
+    setError("");
     setLoading(true);
     try {
       const url = `${END_POINT.ClientPortalGetPayments}?clientId=${encodeURIComponent(clientId)}`;
@@ -47,9 +49,11 @@ const ClientPayments = () => {
       if (result?.success) {
         setPayments(result.data || []);
       } else {
+        setError(result?.message || "Unable to load payments.");
         setPayments([]);
       }
     } catch (error) {
+      setError(error.message);
       setPayments([]);
     } finally {
       setLoading(false);
@@ -74,9 +78,15 @@ const ClientPayments = () => {
       if (!query) return true;
 
       return (
-        String(payment.txnId || "").toLowerCase().includes(query) ||
-        String(payment.noticeId || "").toLowerCase().includes(query) ||
-        String(payment.amount || "").toLowerCase().includes(query) ||
+        String(payment.gatewayTxnId || payment.txnId || "")
+          .toLowerCase()
+          .includes(query) ||
+        String(payment.noticeId || "")
+          .toLowerCase()
+          .includes(query) ||
+        String(payment.amount || "")
+          .toLowerCase()
+          .includes(query) ||
         status.includes(query)
       );
     });
@@ -86,26 +96,59 @@ const ClientPayments = () => {
     <ClientPortalLayout
       activeKey="payments"
       title="Payments"
-      subtitle="View completed notice payment transactions and receipts."
-      actions={<><Link className="btn btn-light" to="/client-downloads">View Receipts</Link><Link className="btn btn-light" to="/client-dashboard">Dashboard</Link></>}
+      subtitle="Check payment status and match each notice to the bank or PayU reference."
+      actions={
+        <>
+          <Link className="btn btn-light" to="/client-batches">
+            Pay a batch
+          </Link>
+          <Link className="btn btn-light" to="/client-dashboard">
+            Dashboard
+          </Link>
+        </>
+      }
     >
       <article className="table-panel client-payments-panel">
+        {error && (
+          <p role="alert">
+            {error} <button onClick={loadPayments}>Retry</button>
+          </p>
+        )}
+        <p>
+          Each row shows the fee allocated to one notice. A shared PayU
+          reference means one batch payment.
+        </p>
         <div className="search-row client-payments-filter-row">
           <input
+            aria-label="Search by txn id, notice id, amount, status"
             type="text"
             placeholder="Search by txn id, notice id, amount, status"
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
           />
-          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+          <select
+            aria-label="Status filter"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+          >
             <option value="all">All Status</option>
             <option value="paid">Paid</option>
             <option value="pending">Pending</option>
             <option value="failed">Failed</option>
           </select>
-          <input type="date" value={dateFilter} onChange={(e) => setDateFilter(e.target.value)} />
+          <input
+            aria-label="Date filter"
+            type="date"
+            value={dateFilter}
+            onChange={(e) => setDateFilter(e.target.value)}
+          />
         </div>
-        <div className="table-scroll client-payments-table-scroll">
+        <div
+          className="table-scroll client-payments-table-scroll"
+          tabIndex={0}
+          role="region"
+          aria-label="Payment allocations"
+        >
           <table className="crud-table client-payments-table">
             <thead>
               <tr>
@@ -118,27 +161,45 @@ const ClientPayments = () => {
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan="5">Loading payments...</td></tr>
-              ) : null}
-              {!loading && filteredPayments.length === 0 ? (
-                <tr><td colSpan="5">No payments found</td></tr>
-              ) : null}
-              {!loading && filteredPayments.map((payment) => (
-                <tr key={payment._id || payment.txnId}>
-                  <td>{payment.txnId || "-"}</td>
-                  <td>{payment.noticeId || "-"}</td>
-                  <td className="amount-cell">{formatAmount(payment.amount)}</td>
-                  <td>{formatDate(payment.createdAt)}</td>
-                  <td>{payment.status || "-"}</td>
+                <tr>
+                  <td colSpan="5">Loading payments...</td>
                 </tr>
-              ))}
+              ) : null}
+              {!loading && !error && filteredPayments.length === 0 ? (
+                <tr>
+                  <td colSpan="5">No payments found</td>
+                </tr>
+              ) : null}
+              {!loading &&
+                filteredPayments.map((payment) => (
+                  <tr key={payment._id || payment.txnId}>
+                    <td>
+                      {payment.gatewayTxnId || payment.txnId || "-"}
+                      {payment.batchId && (
+                        <>
+                          <br />
+                          <Link to={"/client-batches?batch=" + payment.batchId}>
+                            View batch →
+                          </Link>
+                        </>
+                      )}
+                    </td>
+                    <td>{payment.noticeId || "-"}</td>
+                    <td className="amount-cell">
+                      {formatAmount(payment.amount)}
+                    </td>
+                    <td>{formatDate(payment.createdAt)}</td>
+                    <td>{payment.status || "-"}</td>
+                  </tr>
+                ))}
             </tbody>
           </table>
         </div>
       </article>
       <div className="pagination-wrap">
-        <p className="pagination-meta">Showing {filteredPayments.length} of {payments.length}</p>
-        <div className="pagination"><span className="page-btn active">1</span></div>
+        <p className="pagination-meta">
+          Showing {filteredPayments.length} of {payments.length}
+        </p>
       </div>
     </ClientPortalLayout>
   );

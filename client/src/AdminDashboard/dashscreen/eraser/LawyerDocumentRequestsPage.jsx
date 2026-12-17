@@ -211,8 +211,8 @@ const LawyerDocumentRequestsPage = () => {
       <article className="form-panel">
         <h3>{editingRequest ? "Edit Document Request" : "Create Document Request"}</h3>
         <form className="crud-form" onSubmit={handleSubmit}>
-          <label>Notice</label>
-          <select value={formData.noticeId} onChange={(e) => syncNoticeSelection(e.target.value)}>
+          <label htmlFor="field-notice">Notice</label>
+          <select id="field-notice" value={formData.noticeId} onChange={(e) => syncNoticeSelection(e.target.value)}>
             <option value="">Select Notice</option>
             {noticeOptions.map((notice) => (
               <option key={notice._id} value={notice.noticeId}>
@@ -221,11 +221,11 @@ const LawyerDocumentRequestsPage = () => {
             ))}
           </select>
 
-          <label>Client Email</label>
-          <input type="email" value={formData.clientEmail} readOnly placeholder="Autofilled from selected notice" />
+          <label htmlFor="field-client-email">Client Email</label>
+          <input id="field-client-email" type="email" value={formData.clientEmail} readOnly placeholder="Autofilled from selected notice" />
 
-          <label>Requested Document Type</label>
-          <select
+          <label htmlFor="field-requested-document-type">Requested Document Type</label>
+          <select id="field-requested-document-type"
             value={formData.requestedDocumentType}
             onChange={(e) => setFormData((prev) => ({ ...prev, requestedDocumentType: e.target.value }))}
           >
@@ -234,8 +234,8 @@ const LawyerDocumentRequestsPage = () => {
             ))}
           </select>
 
-          <label>Request Message</label>
-          <textarea
+          <label htmlFor="field-request-message">Request Message</label>
+          <textarea id="field-request-message"
             placeholder="Document request text for email notification"
             value={formData.requestMessage}
             onChange={(e) => setFormData((prev) => ({ ...prev, requestMessage: e.target.value }))}

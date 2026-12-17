@@ -18,7 +18,7 @@ export default function NoticeFee({ count = 1 }) {
           <strong>{money(fee)} per notice</strong>
           {count > 1 &&
             " · " + money(fee * count) + " for " + count + " notices"}{" "}
-          · Current estimate. Pay separately at checkout.
+          · Current estimate. Confirm the fee before paying.
         </>
       ) : (
         "Fee unavailable. Contact the administrator before payment."

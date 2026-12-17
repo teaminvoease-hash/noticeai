@@ -81,21 +81,21 @@ const ClientDefaultersPage = () => {
       <RecipientImport selected={selected} setSelected={setSelected} onSaved={rows=>{setDefaulters(old=>[...rows,...old.filter(r=>!rows.some(x=>x._id===r._id))]);setSearchText("");setCompanyFilter("all");setInvoiceDateFilter("")}}/>
       <article className="table-panel">
         <div className="search-row">
-          <input
+          <input aria-label="Search by id, name, email, phone, company"
             type="text"
             placeholder="Search by id, name, email, phone, company"
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
           />
-          <select value={companyFilter} onChange={(e) => setCompanyFilter(e.target.value)}>
+          <select aria-label="Company filter" value={companyFilter} onChange={(e) => setCompanyFilter(e.target.value)}>
             <option value="all">All Companies</option>
             {companies.filter((item) => item !== "all").map((company) => (
               <option key={company} value={String(company).toLowerCase()}>{company}</option>
             ))}
           </select>
-          <input type="date" value={invoiceDateFilter} onChange={(e) => setInvoiceDateFilter(e.target.value)} />
+          <input aria-label="Invoice date filter" type="date" value={invoiceDateFilter} onChange={(e) => setInvoiceDateFilter(e.target.value)} />
         </div>
-        <div className="table-scroll">
+        <div tabIndex={0} role="region" aria-label="Scrollable records" className="table-scroll">
           <table className="crud-table">
             <thead>
               <tr><th><button className="tiny-btn" onClick={()=>setSelected(filteredDefaulters.slice(0,200).map(r=>r._id))}>Select up to 200</button></th><th>Recipient ID</th><th>Name</th><th>Address / GSTIN</th><th>Invoice</th><th>Email</th><th>Phone</th><th>Company</th><th>Total Due Amount</th><th>Last Invoice Date</th><th>Edit</th></tr>

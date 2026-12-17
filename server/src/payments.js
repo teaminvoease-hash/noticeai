@@ -13,7 +13,7 @@ const {
 const { ClientPayment } = require("./models/clientPayment.model");
 const { MatterEvent } = require("./models/matterWork.model");
 const { priceFor } = require("./services/pricing");
-const { commercialReady } = require("./config/commercialReview");
+const { checkoutUnavailable: availability } = require("./config/commercialReview");
 const sha = (s) => crypto.createHash("sha512").update(s).digest("hex");
 function responseHash(d, salt, key) {
   let s = `${salt}|${d.status}||||||${d.udf5 || ""}|${d.udf4 || ""}|${d.udf3 || ""}|${d.udf2 || ""}|${d.udf1 || ""}|${d.email}|${d.firstname}|${d.productinfo}|${d.amount}|${d.txnid}|${key}`;
@@ -22,15 +22,6 @@ function responseHash(d, salt, key) {
 }
 const router = express.Router();
 const money = (n) => Math.round(n * 100);
-function availability() {
-  if (!commercialReady())
-    return "Payments are paused pending independent review of the fee arrangement.";
-  if (process.env.APP_ENV === "staging" && process.env.PAYU_IS_LIVE === "true")
-    return "Live payments are disabled on staging.";
-  if (!process.env.PAYU_KEY || !process.env.PAYU_SALT)
-    return "PayU is not configured. Contact the administrator.";
-  return "";
-}
 function checkout(p) {
   const data = {
     key: process.env.PAYU_KEY,

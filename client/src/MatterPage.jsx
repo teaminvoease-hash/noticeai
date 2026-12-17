@@ -1,3 +1,4 @@
+import { openPayU } from "./lib/payu";
 import NoticeFee from "./NoticeFee";
 import { useClientUpdates } from "./lib/notifications";
 import DeliveryPanel from "./components/platform/DeliveryPanel";
@@ -65,7 +66,9 @@ export default function MatterPage() {
     [loadingMore, setLoadingMore] = useState(false),
     [reconciliations, setReconciliations] = useState({});
   const updates = useClientUpdates(role === "client");
-  const latestClientUpdate = updates.items.find(item => item.matterId === id)?._id;
+  const latestClientUpdate = updates.items.find(
+    (item) => item.matterId === id,
+  )?._id;
   const handledUpdate = useRef(null);
   const title = useRef(null),
     docInputs = useRef({}),
@@ -112,9 +115,18 @@ export default function MatterPage() {
     };
   }, [id, role]);
   useEffect(() => {
-    if (role !== 'client' || !data || !latestClientUpdate || handledUpdate.current === latestClientUpdate || busy || editing || editFacts) return;
+    if (
+      role !== "client" ||
+      !data ||
+      !latestClientUpdate ||
+      handledUpdate.current === latestClientUpdate ||
+      busy ||
+      editing ||
+      editFacts
+    )
+      return;
     handledUpdate.current = latestClientUpdate;
-    load().catch(e => setError(e.message));
+    load().catch((e) => setError(e.message));
   }, [latestClientUpdate, busy, editing, editFacts, !!data, id, role]);
   useEffect(() => {
     if (version) document.getElementById("version-preview")?.focus();
@@ -199,19 +211,7 @@ export default function MatterPage() {
       const d = await api("/api/payu/initiate", "POST", {
         noticeId: data.notice.noticeId,
       });
-      const form = document.createElement("form");
-      form.method = "POST";
-      form.action = d.payuUrl;
-      for (const [name, value] of Object.entries(d)) {
-        if (name === "payuUrl") continue;
-        const input = document.createElement("input");
-        input.type = "hidden";
-        input.name = name;
-        input.value = String(value);
-        form.appendChild(input);
-      }
-      document.body.appendChild(form);
-      form.submit();
+      openPayU(d);
     } catch (e) {
       setError(e.message);
       setBusy(false);
@@ -258,6 +258,7 @@ export default function MatterPage() {
     isClient = role === "client",
     isReviewer = ["admin", "lawyer"].includes(role),
     reviewed =
+      data?.workflow?.step === 4 &&
       !!n?.professionalReview &&
       ["approved", "verified"].includes(String(n?.status).toLowerCase()),
     frozen = !!n?.signedFile;
@@ -310,7 +311,27 @@ export default function MatterPage() {
             id="matter-main"
             tabIndex={-1}
           >
-            <p className="eyebrow">ONE MATTER · ONE RECORD</p>
+            <ol className="nx-progress" aria-label="Matter progress">
+              {[
+                "Authority",
+                "Payment",
+                "Assignment",
+                "Review",
+                "Signature",
+                "Dispatch",
+                "Delivery",
+                "Delivered",
+              ].map((stage, i) => (
+                <li
+                  key={stage}
+                  aria-current={data.workflow.step === i ? "step" : undefined}
+                  className={data.workflow.step > i ? "done" : ""}
+                >
+                  <span>{data.workflow.step > i ? "✓" : i + 1}</span>
+                  {stage}
+                </li>
+              ))}
+            </ol>
             <h2>{n.subject}</h2>
             <p>
               <strong>{data.workflow.label}</strong> ·{" "}
@@ -323,6 +344,9 @@ export default function MatterPage() {
                   }[data.workflow.owner] || data.workflow.owner)
                 : "Complete"}
             </p>
+            <a className="nx-next" href="#next-action">
+              {data.workflow.nextAction || "View next step"} →
+            </a>
             <dl className="matter-summary">
               <dt>Client</dt>
               <dd>{data.client?.name || "Client"}</dd>
@@ -953,7 +977,14 @@ export default function MatterPage() {
             </p>
             {isClient && n.paymentStatus !== "Paid" && (
               <>
-                <NoticeFee/>
+                {n.batchId && (
+                  <p className="nx-feedback">
+                    <Link to={"/client-batches?batch=" + n.batchId}>
+                      Review and pay this batch together →
+                    </Link>
+                  </p>
+                )}
+                <NoticeFee />
                 <p>
                   Authority approval and configured pricing are required before
                   the gateway can open. No payment is taken when you submit a
@@ -963,7 +994,13 @@ export default function MatterPage() {
                 <button
                   type="button"
                   className="btn btn-primary"
-                  disabled={busy || !data.capabilities?.paymentGateway}
+                  disabled={
+                    busy ||
+                    !data.capabilities?.paymentGateway ||
+                    data.payments.some(
+                      (p) => p.batchId && p.status === "Pending",
+                    )
+                  }
                   onClick={pay}
                 >
                   {data.capabilities?.paymentGateway
@@ -980,7 +1017,7 @@ export default function MatterPage() {
                   <li key={p._id}>
                     {p.status}
                     {p.amount != null ? " · ₹" + p.amount : ""}
-                    {p.txnId ? " · " + p.txnId : ""} ·{" "}
+                    {p.txnId ? " · " + (p.gatewayTxnId || p.txnId) : ""} ·{" "}
                     {dates(p.updatedAt || p.createdAt)}
                   </li>
                 ))}
@@ -1090,8 +1127,59 @@ export default function MatterPage() {
                   </button>
                 </form>
               )}
-            <DeliveryPanel key={id} notice={n} canUpdate={['admin','lawyer'].includes(role)} onUpdated={load}/>
-
+            {role === "lawyer" &&
+              frozen &&
+              n.professionalReview?.serviceRoute?.email && (
+                <details className="nx-feedback">
+                  <summary>Send signed PDF by approved email route</summary>
+                  <p>
+                    Check the timeline for prior dispatch. This will email the
+                    signed file to{" "}
+                    {n.professionalReview.serviceRoute.mode ===
+                    "through_counsel"
+                      ? "counsel"
+                      : "the recipient"}{" "}
+                    at {n.professionalReview.serviceRoute.email}.
+                  </p>
+                  {data.capabilities?.emailDelivery ? (
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      disabled={busy}
+                      onClick={() => {
+                        if (
+                          window.confirm(
+                            "Send this signed PDF to " +
+                              n.professionalReview.serviceRoute.email +
+                              " now?",
+                          )
+                        )
+                          act(
+                            () =>
+                              api(
+                                "/api/client-portal/notices/" +
+                                  id +
+                                  "/send-email",
+                                "POST",
+                                { lawyerId: n.lawyerId },
+                              ),
+                            "Signed notice sent via the approved email route.",
+                          );
+                      }}
+                    >
+                      Send signed PDF
+                    </button>
+                  ) : (
+                    <p>Email delivery is unavailable.</p>
+                  )}
+                </details>
+              )}
+            <DeliveryPanel
+              key={id}
+              notice={n}
+              canUpdate={["admin", "lawyer"].includes(role)}
+              onUpdated={load}
+            />
           </section>
           <section
             className="form-panel matter-section"
@@ -1111,7 +1199,15 @@ export default function MatterPage() {
                   <p>
                     {event.actorRole} · {dates(event.createdAt)}
                   </p>
-                  {(event.attachments || []).map(file => <p key={file._id || file.fileName}><FileLink file={file.fileName}>{file.kind === 'courierReceipt' ? 'Courier receipt' : 'Proof of delivery'}</FileLink></p>)}
+                  {(event.attachments || []).map((file) => (
+                    <p key={file._id || file.fileName}>
+                      <FileLink file={file.fileName}>
+                        {file.kind === "courierReceipt"
+                          ? "Courier receipt"
+                          : "Proof of delivery"}
+                      </FileLink>
+                    </p>
+                  ))}
                   {event.detail && (
                     <p className="preserve-lines">{event.detail}</p>
                   )}

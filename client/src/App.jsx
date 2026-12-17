@@ -13,6 +13,7 @@ import './portal.css';
 import './enhancements.css';
 import './upgrade.css';
 import './modern.css';
+import './workspaces.css';
 const AdminDashboard=()=> <PlatformDashboard role='admin'/>;
 const AdminUsersPage=lazy(()=>import('./AdminDashboard/dashscreen/eraser/AdminUsersPage'));
 const AdminUsersCreatePage=lazy(()=>import('./AdminDashboard/dashscreen/eraser/AdminUsersCreatePage'));

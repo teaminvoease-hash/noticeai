@@ -174,20 +174,20 @@ const LawyerWithdrawalRequestsPage = () => {
         <article className="form-panel">
           <h3>Create Withdrawal Request</h3>
           <form className="crud-form" onSubmit={handleSubmit}>
-            <label>Request ID</label>
-            <input type="text" value="Will be generated automatically" disabled />
-            <label>Amount</label>
-            <input type="number" placeholder="12000" value={formData.amount} onChange={(e) => handleChange("amount", e.target.value)} />
-            <label>Bank Account</label>
-            <input type="text" placeholder="Account number" value={formData.bankAccount} onChange={(e) => handleChange("bankAccount", e.target.value)} />
-            <label>IFSC</label>
-            <input type="text" placeholder="ABCD0001234" value={formData.ifsc} onChange={(e) => handleChange("ifsc", e.target.value.toUpperCase())} />
-            <label>Bank Name</label>
-            <input type="text" placeholder="HDFC Bank" value={formData.bankName} onChange={(e) => handleChange("bankName", e.target.value)} />
-            <label>Bank Branch</label>
-            <input type="text" placeholder="Delhi Main Branch" value={formData.bankBranch} onChange={(e) => handleChange("bankBranch", e.target.value)} />
-            <label>Remarks</label>
-            <textarea placeholder="Optional notes for admin" value={formData.remarks} onChange={(e) => handleChange("remarks", e.target.value)} />
+            <label htmlFor="field-request-id">Request ID</label>
+            <input id="field-request-id" type="text" value="Will be generated automatically" disabled />
+            <label htmlFor="field-amount">Amount</label>
+            <input id="field-amount" type="number" placeholder="12000" value={formData.amount} onChange={(e) => handleChange("amount", e.target.value)} />
+            <label htmlFor="field-bank-account">Bank Account</label>
+            <input id="field-bank-account" type="text" placeholder="Account number" value={formData.bankAccount} onChange={(e) => handleChange("bankAccount", e.target.value)} />
+            <label htmlFor="field-ifsc">IFSC</label>
+            <input id="field-ifsc" type="text" placeholder="ABCD0001234" value={formData.ifsc} onChange={(e) => handleChange("ifsc", e.target.value.toUpperCase())} />
+            <label htmlFor="field-bank-name">Bank Name</label>
+            <input id="field-bank-name" type="text" placeholder="HDFC Bank" value={formData.bankName} onChange={(e) => handleChange("bankName", e.target.value)} />
+            <label htmlFor="field-bank-branch">Bank Branch</label>
+            <input id="field-bank-branch" type="text" placeholder="Delhi Main Branch" value={formData.bankBranch} onChange={(e) => handleChange("bankBranch", e.target.value)} />
+            <label htmlFor="field-remarks">Remarks</label>
+            <textarea id="field-remarks" placeholder="Optional notes for admin" value={formData.remarks} onChange={(e) => handleChange("remarks", e.target.value)} />
             <div className="crud-actions">
               <button type="submit" className="btn btn-primary" disabled={submitting}>
                 {submitting ? "Submitting..." : "Submit Withdrawal"}
@@ -198,16 +198,16 @@ const LawyerWithdrawalRequestsPage = () => {
 
         <article className="table-panel">
           <div className="search-row">
-            <input type="text" placeholder="Search by request id, amount, bank, status" value={searchText} onChange={(e) => setSearchText(e.target.value)} />
-            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+            <input aria-label="Search by request id, amount, bank, status" type="text" placeholder="Search by request id, amount, bank, status" value={searchText} onChange={(e) => setSearchText(e.target.value)} />
+            <select aria-label="Status filter" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
               <option value="all">All Status</option>
               <option value="pending">Pending</option>
               <option value="approved">Approved</option>
               <option value="rejected">Rejected</option>
             </select>
-            <input type="date" value={dateFilter} onChange={(e) => setDateFilter(e.target.value)} />
+            <input aria-label="Date filter" type="date" value={dateFilter} onChange={(e) => setDateFilter(e.target.value)} />
           </div>
-          <div className="table-scroll">
+          <div tabIndex={0} role="region" aria-label="Scrollable records" className="table-scroll">
             <table className="crud-table">
               <thead>
                 <tr>

@@ -286,17 +286,17 @@ const AdminAdvocatesPage = () => {
     <AdminPortalLayout activeKey="advocates" title="Advocates Display" subtitle="Display advocates, documents, assignments, and withdrawal details." actions={<><Link className="btn btn-light" to="/admin-advocates-create">Create Advocate</Link><Link className="btn btn-light" to="/admin-dashboard">Dashboard</Link></>}>
       <article className="table-panel admin-users-panel">
         <div className="search-row">
-          <input type="text" placeholder="Search by id, name, email, enrollment, city" value={searchText} onChange={(e) => setSearchText(e.target.value)} />
-          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+          <input aria-label="Search by id, name, email, enrollment, city" type="text" placeholder="Search by id, name, email, enrollment, city" value={searchText} onChange={(e) => setSearchText(e.target.value)} />
+          <select aria-label="Status filter" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
             <option value="all">All Approval</option>
             <option value="pending">Pending</option>
             <option value="verified">Verified</option>
             <option value="inactive">Inactive</option>
             <option value="active">Active</option>
           </select>
-          <input type="text" placeholder="Filter by city" value={cityFilter} onChange={(e) => setCityFilter(e.target.value)} />
+          <input aria-label="Filter by city" type="text" placeholder="Filter by city" value={cityFilter} onChange={(e) => setCityFilter(e.target.value)} />
         </div>
-        <div className="table-scroll">
+        <div tabIndex={0} role="region" aria-label="Scrollable records" className="table-scroll">
           <table className="crud-table admin-users-table">
             <thead>
               <tr>
@@ -325,7 +325,7 @@ const AdminAdvocatesPage = () => {
                   <td>{item.city || "-"}</td>
                   <td>{getAdvocateDocuments(item).length}</td>
                   <td>
-                    <select value={statusDrafts[item._id] || "pending"} onChange={(e) => updateStatus(item._id, e.target.value)} disabled={updatingStatusId === item._id}>
+                    <select aria-label={"Advocate status for "+item.name} value={statusDrafts[item._id] || "pending"} onChange={(e) => updateStatus(item._id, e.target.value)} disabled={updatingStatusId === item._id}>
                       <option value="pending">Pending</option>
                       <option value="verified">Verified</option>
                       <option value="inactive">Inactive</option>
@@ -371,7 +371,7 @@ const AdminAdvocatesPage = () => {
 
             <div className="detail-section">
               <h4>All Advocate Documents</h4>
-              <div className="table-scroll">
+              <div tabIndex={0} role="region" aria-label="Scrollable records" className="table-scroll">
                 <table className="crud-table admin-user-detail-table">
                   <thead><tr><th>Document Type</th><th>File</th><th>Status</th><th>Updated</th></tr></thead>
                   <tbody>
@@ -391,7 +391,7 @@ const AdminAdvocatesPage = () => {
 
             <div className="detail-section">
               <h4>Assigned Notices</h4>
-              <div className="table-scroll">
+              <div tabIndex={0} role="region" aria-label="Scrollable records" className="table-scroll">
                 <table className="crud-table admin-user-detail-table">
                   <thead><tr><th>Notice ID</th><th>Client ID</th><th>Subject</th><th>Defaulter</th><th>Category</th><th>Payment</th><th>Status</th><th>Created</th></tr></thead>
                   <tbody>
@@ -415,7 +415,7 @@ const AdminAdvocatesPage = () => {
 
             <div className="detail-section">
               <h4>Document Requests Created</h4>
-              <div className="table-scroll">
+              <div tabIndex={0} role="region" aria-label="Scrollable records" className="table-scroll">
                 <table className="crud-table admin-user-detail-table">
                   <thead><tr><th>Request ID</th><th>Client ID</th><th>Notice ID</th><th>Type</th><th>Message</th><th>Uploaded Files</th><th>Status</th><th>Created</th></tr></thead>
                   <tbody>
@@ -445,7 +445,7 @@ const AdminAdvocatesPage = () => {
 
             <div className="detail-section">
               <h4>Withdrawal Requests</h4>
-              <div className="table-scroll">
+              <div tabIndex={0} role="region" aria-label="Scrollable records" className="table-scroll">
                 <table className="crud-table admin-user-detail-table">
                   <thead><tr><th>Request ID</th><th>Amount</th><th>Bank</th><th>Branch</th><th>Account</th><th>IFSC</th><th>Status</th><th>Admin Remark</th></tr></thead>
                   <tbody>

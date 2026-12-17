@@ -13,6 +13,11 @@ export interface WorkflowMatter {
   noticeId: string;
   subject: string;
   clientName?: string;
+  defaulterName?: string;
+  batchInvoice?: string;
+  batchId?: string;
+  batchGstin?: string;
+  trackingId?: string;
   paymentStatus: string;
   status: string;
   workflow: { step: number; owner: Role | null; label: string;nextAction?:string;whatHappensNext?:string;section?:string;updateNote?:string;nextUpdateAt?:string|null;updatedAt?:string };

@@ -109,3 +109,18 @@ test('India review records multiple jurisdictions without guessing or accepting 
  assert.deepEqual(jurisdictionReview(evidence),evidence)
  for(const change of [{regions:[]},{regions:['India']},{regions:['Goa','Goa']},{assessment:''},{source:''}])assert.throws(()=>jurisdictionReview({...evidence,...change}),{status:400})
 })
+
+test("checkout separates live and test mode and requires commercial approval on either production flag", () => {
+  const {checkoutUnavailable} = require("../server/src/config/commercialReview");
+  const configured = { PAYU_KEY:"test", PAYU_SALT:"test", APP_ORIGIN:"https://example.test" };
+  for (const flag of ["NODE_ENV","APP_ENV"]) {
+    const prod = {...configured,[flag]:"production"};
+    assert.match(checkoutUnavailable(prod), /independent review/);
+    const approved = {...prod,LEGAL_MODEL_REVIEW_APPROVED:"true"};
+    assert.match(checkoutUnavailable(approved), /Test checkout/);
+    assert.equal(checkoutUnavailable({...approved,PAYU_IS_LIVE:"true"}),"");
+  }
+  const staging={...configured,NODE_ENV:"production",APP_ENV:"staging"};
+  assert.equal(checkoutUnavailable(staging),"");
+  assert.match(checkoutUnavailable({...staging,PAYU_IS_LIVE:"true"}), /disabled/);
+});

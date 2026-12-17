@@ -1,10 +1,11 @@
+import BatchPayment from "./BatchPayment";
 import React, { useState, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import Layout from "./AdminDashboard/dashscreen/eraser/ClientPortalLayout";
 import { fetchData } from "./helper/ApiCall";
 export default function NoticeBatches() {
   const [params, setParams] = useSearchParams();
-  const batch = params.get("batch") || "";
+  const [revision, setRevision] = useState(0);
   const [data, setData] = useState(null),
     [q, search] = useState(""),
     [filter, setFilter] = useState(""),
@@ -13,6 +14,7 @@ export default function NoticeBatches() {
     try {
       const r = await fetchData("/api/client-portal/workflow");
       if (!r.success) throw Error(r.message);
+      setRevision((v) => v + 1);
       setData(r.data.filter((n) => n.batchId));
       setError("");
     } catch (e) {
@@ -30,6 +32,8 @@ export default function NoticeBatches() {
         n.batchId.slice(0, 8),
     ]),
   );
+  const batch =
+    params.get("batch") ?? (groups.size === 1 ? [...groups.keys()][0] : "");
   const rows = (data || []).filter((n) => !batch || n.batchId === batch);
   const filters = {
     All: () => true,
@@ -144,11 +148,20 @@ export default function NoticeBatches() {
             Export Excel
           </button>
         </div>
-        <div
-          style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBlock: 16 }}
-        >
+        {data &&
+          rows.length > 0 &&
+          (batch ? (
+            <BatchPayment key={batch + revision} batch={batch} rows={rows} />
+          ) : (
+            <p className="nx-feedback">
+              Choose a batch above to review and pay its outstanding fees
+              together.
+            </p>
+          ))}
+        <div className="nx-batch-filters">
           {Object.entries(filters).map(([name, test]) => (
             <button
+              aria-pressed={(filter || "All") === name}
               key={name}
               className={
                 "btn " +
@@ -175,7 +188,12 @@ export default function NoticeBatches() {
                 ).toLocaleString("en-IN") +
                 " outstanding at submission"}
         </p>
-        <div className="table-scroll">
+        <div
+          className="table-scroll"
+          tabIndex={0}
+          role="region"
+          aria-label="Batch notices"
+        >
           <table className="crud-table">
             <thead>
               <tr>
@@ -209,7 +227,9 @@ export default function NoticeBatches() {
                     <br />
                     {n.workflow.owner === "client"
                       ? "Your action"
-                      : n.workflow.owner || "Complete"}
+                      : n.workflow.owner === "lawyer"
+                        ? "Advocate"
+                        : n.workflow.owner || "Complete"}
                     <details>
                       <summary>What happens next?</summary>
                       {n.workflow.nextAction} {n.workflow.whatHappensNext}

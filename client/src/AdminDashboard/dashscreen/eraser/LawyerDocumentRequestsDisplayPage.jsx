@@ -185,19 +185,19 @@ const LawyerDocumentRequestsDisplayPage = () => {
     >
       <article className="table-panel">
         <div className="search-row">
-          <input
+          <input aria-label="Search by request id, notice id, client email, status"
             type="text"
             placeholder="Search by request id, notice id, client email, status"
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
           />
-          <select value={documentFilter} onChange={(e) => setDocumentFilter(e.target.value)}>
+          <select aria-label="Document filter" value={documentFilter} onChange={(e) => setDocumentFilter(e.target.value)}>
             <option value="all">All Document Types</option>
             {DOCUMENT_TYPE_OPTIONS.map((item) => (
               <option key={item} value={item}>{item}</option>
             ))}
           </select>
-          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+          <select aria-label="Status filter" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
             <option value="all">All Status</option>
             {STATUS_OPTIONS.map((item) => (
               <option key={item} value={item}>{item}</option>
@@ -205,7 +205,7 @@ const LawyerDocumentRequestsDisplayPage = () => {
           </select>
         </div>
 
-        <div className="table-scroll">
+        <div tabIndex={0} role="region" aria-label="Scrollable records" className="table-scroll">
           <table className="crud-table">
             <thead>
               <tr>
