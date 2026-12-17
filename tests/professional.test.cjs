@@ -12,6 +12,7 @@ async function call(agent, method, url, body) {
     .send(body || {});
 }
 const vetting = {
+  jurisdiction: { regions: ['Delhi', 'Haryana'], source: 'QA only - synthetic state references', assessment: 'Synthetic QA assessment of jurisdiction, time limits and service.' },
   serviceRoute: {
     mode: "manual_service",
     basis:

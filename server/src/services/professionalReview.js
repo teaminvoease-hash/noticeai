@@ -1,6 +1,6 @@
 const crypto = require("crypto");
 const { Lawyer } = require("../models/lawyer.model");
-const policyVersion = "advocate-vetting-v1";
+const policyVersion = "advocate-vetting-v2";
 const checklist = {
   instructionsAndAuthority:
     "I checked the client/authorised-agent instructions and authority.",
@@ -15,7 +15,7 @@ const checklist = {
   communicationAndService:
     "I checked restrained language, relief, recipient representation and the appropriate service route.",
   scopeAndFees:
-    "I confirmed the engagement scope and lawful, non-contingent fee arrangements with the client.",
+    "I checked the engagement, itemised fees and expenses, independence from outcomes and absence of improper referral or remuneration sharing.",
   confidentiality:
     "I checked confidentiality and any permission for external AI processing.",
 };
@@ -29,7 +29,8 @@ function reviewRecorded(n) {
   return (
     ["approved", "verified"].includes(String(n.status).toLowerCase()) &&
     !!r &&
-    r.policyVersion === policyVersion &&
+    // Preserve the lifecycle of previously signed files. Unsigned v1 reviews need a fresh review.
+    (r.policyVersion === policyVersion || (!!n.signedFile && r.policyVersion === "advocate-vetting-v1")) &&
     r.lawyerId === String(n.lawyerId) &&
     r.revision === (n.draftRevision || 0) &&
     Object.keys(checklist).every((k) => r.checklist?.[k] === true) &&
@@ -125,6 +126,7 @@ function attestation(req, n) {
       { status: 400 },
     );
   return {
+    jurisdiction: require("./jurisdiction").jurisdictionReview(v.jurisdiction),
     serviceRoute: {
       mode: route.mode,
       email: route.mode === "manual_service" ? "" : email,

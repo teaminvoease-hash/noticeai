@@ -854,6 +854,7 @@ const createPayment = async (req, res) => {
     await require('mongoose').connection.transaction(async session=>{
       const changed=await ClientNotice.findOneAndUpdate({_id:req.paymentMatter._id,clientId,updatedAt:req.paymentMatter.updatedAt,paymentStatus:{$ne:'Paid'}},{$set:{paymentStatus:'Pending'}},{new:true,session});
       if(!changed)throw Object.assign(new Error('The payment state changed. Refresh before recording another payment.'),{status:409});
+      if(await ClientPayment.exists({clientId,noticeId,method:'PayU',status:'Pending'}).session(session)) throw Object.assign(new Error('A PayU checkout already exists for this matter.'),{status:409});
       [created]=await ClientPayment.create([{clientId,noticeId,txnId:buildId('TXN'),amount,method,billingEmail:billingEmail||'',status:'Pending'}],{session});
     });
 

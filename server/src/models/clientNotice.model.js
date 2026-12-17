@@ -4,7 +4,8 @@ const Schema = mongoose.Schema;
 const clientNoticeSchema = new Schema(
   {
     professionalReview: {
-      serviceRoute: { mode: String, email: String, basis: String },
+      jurisdiction: { regions: [String], source: String, assessment: String },
+        serviceRoute: { mode: String, email: String, basis: String },
       policyVersion: String,
       lawyerId: String,
       revision: Number,

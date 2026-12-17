@@ -20,6 +20,8 @@ test("production commercial review gate preserves callbacks, reconciliation and 
     app.use((_req, res) => res.json({ success: true }));
     for (const url of [
       "/payu/initiate",
+      "/payu/batch-initiate",
+      "/payu/batch-initiate/",
       "/client-portal/payments",
       "/wallet/credit",
       "/create-admin-withdrawal",
@@ -100,3 +102,10 @@ test("notice email uses only the advocate-approved destination and rejects manua
     (e) => e.status === 409,
   );
 });
+test('India review records multiple jurisdictions without guessing or accepting incomplete answers',()=>{
+ const {regions,jurisdictionReview}=require('../server/src/services/jurisdiction')
+ assert.equal(new Set(regions).size,36)
+ const evidence={regions:['Delhi','Tamil Nadu'],source:'Test source and reference',assessment:'Example of a recorded assessment for QA.'}
+ assert.deepEqual(jurisdictionReview(evidence),evidence)
+ for(const change of [{regions:[]},{regions:['India']},{regions:['Goa','Goa']},{assessment:''},{source:''}])assert.throws(()=>jurisdictionReview({...evidence,...change}),{status:400})
+})
