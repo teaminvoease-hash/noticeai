@@ -291,18 +291,18 @@ const AdminUsersPage = () => {
   const selectedNotices = selectedClient ? getClientNotices(selectedClient._id) : [];
 
   return (
-    <AdminPortalLayout activeKey="users" title="Client Display" subtitle="Display all clients, authority letters, and related documents." actions={<><Link className="btn btn-light" to="/admin-users-create">Create Client</Link><Link className="btn btn-light" to="/admin-dashboard">Dashboard</Link></>}>
+    <AdminPortalLayout activeKey="users" title="Clients" subtitle="Check client details and supporting documents. Review authority letters in Workflow operations." actions={<><Link className="btn btn-light" to="/admin-users-create">Create Client</Link><Link className="btn btn-light" to="/admin-dashboard">Dashboard</Link></>}>
       <article className="table-panel admin-users-panel">
         <div className="search-row">
-          <input type="text" placeholder="Search by client id, name, email, phone, company" value={searchText} onChange={(e) => setSearchText(e.target.value)} />
-          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+          <input aria-label="Search by client id, name, email, phone, company" type="text" placeholder="Search by client id, name, email, phone, company" value={searchText} onChange={(e) => setSearchText(e.target.value)} />
+          <select aria-label="Status filter" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
             <option value="all">All Status</option>
             <option value="onboard">Onboard</option>
             <option value="verified">Verified</option>
             <option value="inactive">Inactive</option>
           </select>
         </div>
-        <div className="table-scroll">
+        <div tabIndex={0} role="region" aria-label="Scrollable records" className="table-scroll">
           <table className="crud-table admin-users-table">
             <thead>
               <tr>
@@ -334,7 +334,7 @@ const AdminUsersPage = () => {
                     <td><FileButton fileName={user.authorityLetter} /></td>
                     <td>{documentCount}</td>
                     <td>
-                      <select value={statusDrafts[user._id] || "onboard"} onChange={(e) => saveStatus(user._id, e.target.value)} disabled={updatingStatusId === user._id}>
+                      <select aria-label={"Client status for "+user.name} value={statusDrafts[user._id] || "onboard"} onChange={(e) => saveStatus(user._id, e.target.value)} disabled={updatingStatusId === user._id}>
                         <option value="onboard">Onboard</option>
                         <option value="verified">Verified</option>
                         <option value="inactive">Inactive</option>
@@ -349,7 +349,7 @@ const AdminUsersPage = () => {
           </table>
         </div>
       </article>
-      <div className="pagination-wrap"><p className="pagination-meta">Showing {filteredUsers.length} of {users.length}</p><div className="pagination"><span className="page-btn active">1</span></div></div>
+      <div className="pagination-wrap"><p className="pagination-meta">Showing {filteredUsers.length} of {users.length}</p></div>
 
       {selectedClient ? (
         <div className="detail-modal-backdrop">
@@ -380,7 +380,7 @@ const AdminUsersPage = () => {
 
             <div className="detail-section">
               <h4>All Documents</h4>
-              <div className="table-scroll">
+              <div tabIndex={0} role="region" aria-label="Scrollable records" className="table-scroll">
                 <table className="crud-table admin-user-detail-table">
                   <thead>
                     <tr>
@@ -419,7 +419,7 @@ const AdminUsersPage = () => {
 
             <div className="detail-section">
               <h4>Client Notices</h4>
-              <div className="table-scroll">
+              <div tabIndex={0} role="region" aria-label="Scrollable records" className="table-scroll">
                 <table className="crud-table admin-user-detail-table">
                   <thead>
                     <tr>

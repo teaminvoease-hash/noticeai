@@ -142,36 +142,36 @@ const AdminUsersCreatePage = () => {
   };
 
   return (
-    <AdminPortalLayout activeKey="users" title={isEditMode ? "Edit Client" : "Create Client"} subtitle={isEditMode ? "Edit client record from this page." : "Create new client records from this page."} actions={<><Link className="btn btn-light" to="/admin-users">Clients Display</Link><Link className="btn btn-light" to="/admin-dashboard">Dashboard</Link></>}>
+    <AdminPortalLayout activeKey="users" title={isEditMode ? "Edit Client" : "Create Client"} subtitle={isEditMode ? "Edit client record from this page." : "Create new client records from this page."} actions={<><Link className="btn btn-light" to="/admin-users">Clients</Link><Link className="btn btn-light" to="/admin-dashboard">Dashboard</Link></>}>
       <article className="form-panel">
         <h3>{isEditMode ? "Client Edit Form" : "Client Create Form"}</h3>
         <form className="crud-form" onSubmit={handleSubmit}>
-          <label>Client ID</label>
-          <input type="text" value={formData.client_id || "Will be generated automatically"} disabled />
+          <label htmlFor="field-client-id">Client ID</label>
+          <input id="field-client-id" type="text" value={formData.client_id || "Will be generated automatically"} disabled />
 
-          <label>Full Name</label>
-          <input type="text" placeholder="Enter full name" value={formData.name} onChange={(e) => handleChange("name", e.target.value)} />
+          <label htmlFor="field-full-name">Full Name</label>
+          <input id="field-full-name" type="text" placeholder="Enter full name" value={formData.name} onChange={(e) => handleChange("name", e.target.value)} />
 
-          <label>Owner Name</label>
-          <input type="text" placeholder="Enter owner name" value={formData.ownerName} onChange={(e) => handleChange("ownerName", e.target.value)} />
+          <label htmlFor="field-owner-name">Owner Name</label>
+          <input id="field-owner-name" type="text" placeholder="Enter owner name" value={formData.ownerName} onChange={(e) => handleChange("ownerName", e.target.value)} />
 
-          <label>Company</label>
-          <input type="text" placeholder="Enter company name" value={formData.company} onChange={(e) => handleChange("company", e.target.value)} />
+          <label htmlFor="field-company">Company</label>
+          <input id="field-company" type="text" placeholder="Enter company name" value={formData.company} onChange={(e) => handleChange("company", e.target.value)} />
 
-          <label>Address</label>
-          <input type="text" placeholder="Enter address" value={formData.address} onChange={(e) => handleChange("address", e.target.value)} />
+          <label htmlFor="field-address">Address</label>
+          <input id="field-address" type="text" placeholder="Enter address" value={formData.address} onChange={(e) => handleChange("address", e.target.value)} />
 
-          <label>Phone</label>
-          <input type="text" placeholder="Enter phone" value={formData.phone} onChange={(e) => handleChange("phone", e.target.value)} />
+          <label htmlFor="field-phone">Phone</label>
+          <input id="field-phone" type="text" placeholder="Enter phone" value={formData.phone} onChange={(e) => handleChange("phone", e.target.value)} />
 
-          <label>Email Id</label>
-          <input type="email" placeholder="Enter email" value={formData.email} onChange={(e) => handleChange("email", e.target.value)} />
+          <label htmlFor="field-email-id">Email Id</label>
+          <input id="field-email-id" type="email" placeholder="Enter email" value={formData.email} onChange={(e) => handleChange("email", e.target.value)} />
 
-          <label>Password</label>
-          <input type="password" placeholder={isEditMode ? "Leave blank to keep same password" : "Enter password"} value={formData.password} onChange={(e) => handleChange("password", e.target.value)} />
+          <label htmlFor="field-password">Password</label>
+          <input id="field-password" type="password" placeholder={isEditMode ? "Leave blank to keep same password" : "Enter password"} value={formData.password} onChange={(e) => handleChange("password", e.target.value)} />
 
-          <label>Status</label>
-          <select value={formData.status} onChange={(e) => handleChange("status", e.target.value)} disabled={!isEditMode}>
+          <label htmlFor="field-status">Status</label>
+          <select id="field-status" value={formData.status} onChange={(e) => handleChange("status", e.target.value)} disabled={!isEditMode}>
             <option value="onboard">Onboard</option>
             <option value="verified">Verified</option>
             <option value="inactive">Inactive</option>

@@ -18,7 +18,7 @@ const ClientDefaultersCreatePage = () => {
     email: "",
     phone: "",
     companyName: "",
-    address: "",
+    address: "", gstin:"", invoiceNumber:"", invoiceAmount:"",
     totalDueAmount: "",
     lastInvoiceDate: "",
   });
@@ -49,6 +49,7 @@ const ClientDefaultersCreatePage = () => {
             email: data.email || "",
             phone: data.phone || "",
             companyName: data.companyName || "",
+            gstin:data.gstin||"", invoiceNumber:data.invoiceNumber||"", invoiceAmount:data.invoiceAmount??"",
             address: data.address || "",
             totalDueAmount: Number(data.totalDueAmount || 0),
             lastInvoiceDate: data.lastInvoiceDate || "",
@@ -83,15 +84,11 @@ const ClientDefaultersCreatePage = () => {
 
     if (
       !formData.name.trim() ||
-      !formData.email.trim() ||
-      !formData.phone.trim() ||
-      !formData.companyName.trim() ||
-      !formData.address.trim() ||
-      !formData.lastInvoiceDate.trim()
+      !formData.address.trim()
     ) {
       Swal.fire({
         title: "Missing Information",
-        text: "Please fill all required defaulter fields",
+        text: "Enter name and address",
         icon: "warning",
         confirmButtonColor: "#175c8f",
       });
@@ -106,6 +103,7 @@ const ClientDefaultersCreatePage = () => {
         email: formData.email.trim(),
         phone: formData.phone.trim(),
         companyName: formData.companyName.trim(),
+        gstin:formData.gstin, invoiceNumber:formData.invoiceNumber, invoiceAmount:formData.invoiceAmount,
         address: formData.address.trim(),
         totalDueAmount: Number(formData.totalDueAmount || 0),
         lastInvoiceDate: formData.lastInvoiceDate,
@@ -119,7 +117,7 @@ const ClientDefaultersCreatePage = () => {
       const result = await fetchData(url, method, payload);
       if (result?.success) {
         Swal.fire({
-          title: isEditMode ? "Defaulter Updated" : "Defaulter Created",
+          title: isEditMode ? "Recipient updated" : "Recipient added",
           text: result.message || (isEditMode ? "Defaulter updated successfully" : "Defaulter created successfully"),
           icon: "success",
           confirmButtonColor: "#175c8f",
@@ -148,40 +146,43 @@ const ClientDefaultersCreatePage = () => {
   return (
     <ClientPortalLayout
       activeKey="createDefaulter"
-      title={isEditMode ? "Edit Defaulter" : "Add Recipient"}
-      subtitle="Create and update defaulter records for notice and recovery workflows."
-      actions={<><Link className="btn btn-light" to="/client-defaulters">Defaulters Display</Link><Link className="btn btn-light" to="/client-dashboard">Dashboard</Link></>}
+      title={isEditMode ? "Edit recipient" : "Add Recipient"}
+      subtitle="Verify the recipient’s name and address against the invoice before using this record."
+      actions={<><Link className="btn btn-light" to="/client-defaulters">Recipients</Link><Link className="btn btn-light" to="/client-dashboard">Dashboard</Link></>}
     >
       <article className="form-panel">
-        <h3>{isEditMode ? "Defaulter Edit Form" : "Defaulter Create Form"}</h3>
+        <h3>{isEditMode ? "Recipient details" : "Recipient details"}</h3>
         <form className="crud-form" onSubmit={handleSubmit}>
-          <label>Defaulter ID</label>
-          <input type="text" value={formData.defaulterId || "Will be generated automatically"} disabled />
+          <label htmlFor="field-defaulter-id">Recipient ID</label>
+          <input id="field-defaulter-id" type="text" value={formData.defaulterId || "Will be generated automatically"} disabled />
 
-          <label>Name</label>
-          <input type="text" placeholder="Enter defaulter name" value={formData.name} onChange={(e) => handleChange("name", e.target.value)} />
+          <label htmlFor="field-name">Name</label>
+          <input id="field-name" type="text" placeholder="Enter recipient name" value={formData.name} onChange={(e) => handleChange("name", e.target.value)} />
 
-          <label>Email</label>
-          <input type="email" placeholder="Enter email" value={formData.email} onChange={(e) => handleChange("email", e.target.value)} />
+          <label htmlFor="field-email">Email</label>
+          <input id="field-email" type="email" placeholder="Enter email" value={formData.email} onChange={(e) => handleChange("email", e.target.value)} />
 
-          <label>Phone</label>
-          <input type="text" placeholder="Enter phone" value={formData.phone} onChange={(e) => handleChange("phone", e.target.value)} />
+          <label htmlFor="field-phone">Phone</label>
+          <input id="field-phone" type="text" placeholder="Enter phone" value={formData.phone} onChange={(e) => handleChange("phone", e.target.value)} />
 
-          <label>Company Name</label>
-          <input type="text" placeholder="Enter company name" value={formData.companyName} onChange={(e) => handleChange("companyName", e.target.value)} />
+          <label htmlFor="field-company-name">Company Name</label>
+          <input id="field-company-name" type="text" placeholder="Enter company name" value={formData.companyName} onChange={(e) => handleChange("companyName", e.target.value)} />
 
-          <label>Address</label>
-          <input type="text" placeholder="Enter address" value={formData.address} onChange={(e) => handleChange("address", e.target.value)} />
+          <label htmlFor="field-address">Address</label>
+          <input id="field-address" type="text" placeholder="Enter address" value={formData.address} onChange={(e) => handleChange("address", e.target.value)} />
 
-          <label>Total Due Amount</label>
-          <input type="number" placeholder="Enter total due amount" value={formData.totalDueAmount} onChange={(e) => handleChange("totalDueAmount", e.target.value)} />
+          <label htmlFor="field-gstin">GSTIN</label><input id="field-gstin" value={formData.gstin} onChange={e=>handleChange("gstin",e.target.value.toUpperCase())}/>
+          <label htmlFor="field-invoice-number">Invoice number</label><input id="field-invoice-number" value={formData.invoiceNumber} onChange={e=>handleChange("invoiceNumber",e.target.value)}/>
+          <label htmlFor="field-invoice-value">Invoice value (₹)</label><input id="field-invoice-value" type="number" min="0.01" step="0.01" value={formData.invoiceAmount} onChange={e=>handleChange("invoiceAmount",e.target.value)}/>
+          <label htmlFor="field-total-due-amount">Total Due Amount</label>
+          <input id="field-total-due-amount" type="number" min="0" step="0.01" placeholder="Enter total due amount" value={formData.totalDueAmount} onChange={(e) => handleChange("totalDueAmount", e.target.value)} />
 
-          <label>Last Invoice Date</label>
-          <input type="date" value={formData.lastInvoiceDate} onChange={(e) => handleChange("lastInvoiceDate", e.target.value)} />
+          <label htmlFor="field-last-invoice-date">Last Invoice Date</label>
+          <input id="field-last-invoice-date" type="date" value={formData.lastInvoiceDate} onChange={(e) => handleChange("lastInvoiceDate", e.target.value)} />
 
           <div className="crud-actions">
             <button type="submit" className="btn btn-primary" disabled={loading || submitting}>
-              {loading ? "Loading..." : submitting ? (isEditMode ? "Updating..." : "Creating...") : (isEditMode ? "Update Defaulter" : "Add Recipient")}
+              {loading ? "Loading..." : submitting ? (isEditMode ? "Updating..." : "Creating...") : (isEditMode ? "Update recipient" : "Add Recipient")}
             </button>
           </div>
         </form>

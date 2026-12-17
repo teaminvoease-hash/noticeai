@@ -103,13 +103,34 @@ export default function Dashboard({ role }: { role: Role }) {
       ),
     [rows],
   );
+  const [search, setSearch] = useState(""),
+    [page, setPage] = useState(0);
+  const size = 20;
   const shown =
-    rows?.filter(
-      (n) =>
-        filter === "all" ||
-        (filter === "mine" && n.workflow.owner === role) ||
-        (filter === "complete" && n.workflow.step === 7),
-    ) || [];
+    rows
+      ?.filter(
+        (n) =>
+          filter === "all" ||
+          (filter === "mine" && n.workflow.owner === role) ||
+          (filter === "complete" && n.workflow.step === 7),
+      )
+      .filter((n) =>
+        [
+          n.noticeId,
+          n.defaulterName,
+          n.subject,
+          n.batchInvoice,
+          n.batchId,
+          n.batchGstin,
+          n.clientName,
+          n.trackingId,
+          n.workflow.label,
+        ]
+          .join(" ")
+          .toLowerCase()
+          .includes(search.trim().toLowerCase()),
+      ) || [];
+  const at = Math.min(page, Math.max(0, Math.ceil(shown.length / size) - 1));
   const stats =
     role === "admin"
       ? [
@@ -192,16 +213,35 @@ export default function Dashboard({ role }: { role: Role }) {
       }
       actions={
         role === "client" ? (
-          <Button asChild>
-            <Link to="/client-notice-submission">
-              <Plus />
-              Request a notice
-            </Link>
-          </Button>
+          <>
+            <Button variant="outline" asChild>
+              <Link to="/client-notice-submission">Single request</Link>
+            </Button>
+            <Button asChild>
+              <Link to="/client-defaulters">
+                <Plus />
+                Import Excel
+              </Link>
+            </Button>
+          </>
         ) : (
-          <Button variant="outline" onClick={load}>
-            Refresh records
-          </Button>
+          <>
+            <Button asChild>
+              <Link
+                to={
+                  role === "admin"
+                    ? "/admin-operations"
+                    : "/lawyer-assigned-notices"
+                }
+              >
+                {role === "admin" ? "Workflow operations" : "Assigned matters"}{" "}
+                <ArrowRight />
+              </Link>
+            </Button>
+            <Button variant="outline" onClick={load}>
+              Refresh records
+            </Button>
+          </>
         )
       }
     >
@@ -314,7 +354,11 @@ export default function Dashboard({ role }: { role: Role }) {
               {mine.length > 5 && (
                 <a
                   href="#matter-list"
-                  onClick={() => setFilter("mine")}
+                  onClick={() => {
+                    setFilter("mine");
+                    setPage(0);
+                    setSearch("");
+                  }}
                   className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-primary"
                 >
                   View all pending matters
@@ -416,7 +460,10 @@ export default function Dashboard({ role }: { role: Role }) {
                     key={value}
                     type="button"
                     aria-pressed={filter === value}
-                    onClick={() => setFilter(value)}
+                    onClick={() => {
+                      setFilter(value);
+                      setPage(0);
+                    }}
                   >
                     {label}
                   </button>
@@ -425,6 +472,17 @@ export default function Dashboard({ role }: { role: Role }) {
             </div>
           </CardHeader>
           <CardContent>
+            <input
+              type="search"
+              className="nx-search"
+              aria-label="Filter matter list"
+              placeholder="Search by recipient, invoice, batch or notice…"
+              value={search}
+              onChange={(e) => {
+                setPage(0);
+                setSearch(e.target.value);
+              }}
+            />
             {!rows ? (
               <p role="status" className="text-xs text-muted-foreground">
                 Loading records…
@@ -441,7 +499,7 @@ export default function Dashboard({ role }: { role: Role }) {
               </div>
             ) : (
               <div className="dashboard-matter-list">
-                {shown.slice(0, 30).map((n) => (
+                {shown.slice(at * size, (at + 1) * size).map((n) => (
                   <Link
                     key={n._id}
                     to={
@@ -496,11 +554,27 @@ export default function Dashboard({ role }: { role: Role }) {
                 ))}
               </div>
             )}
-            {shown.length > 30 && (
-              <p className="mt-4 text-xs text-muted-foreground">
-                Showing the latest 30 matters. Use Search matters in the header
-                to find another record.
-              </p>
+            {shown.length > 0 && (
+              <div className="nx-pages">
+                <span role="status">
+                  {at * size + 1}–{Math.min(shown.length, (at + 1) * size)} of{" "}
+                  {shown.length} matters
+                </span>
+                <Button
+                  variant="outline"
+                  disabled={!at}
+                  onClick={() => setPage(at - 1)}
+                >
+                  Previous
+                </Button>
+                <Button
+                  variant="outline"
+                  disabled={(at + 1) * size >= shown.length}
+                  onClick={() => setPage(at + 1)}
+                >
+                  Next
+                </Button>
+              </div>
             )}
           </CardContent>
         </Card>

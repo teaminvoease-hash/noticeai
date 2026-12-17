@@ -12,6 +12,7 @@ router.get(
       success: true,
       data: {
         version: professional.policyVersion,
+        regions: require("./services/jurisdiction").regions,
         checklist: professional.checklist,
         mandatory:
           "Every notice must be vetted and checked by the assigned advocate, who must make necessary corrections and updates before approval, signature and issuance. AI or administrator checks do not replace professional review.",

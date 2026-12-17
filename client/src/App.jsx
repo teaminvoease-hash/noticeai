@@ -1,3 +1,4 @@
+const NoticeBatches=React.lazy(()=>import('./NoticeBatches'));
 const CredentialChecks=lazy(()=>import('./components/platform/CredentialChecks'));
 const PlatformDashboard=lazy(()=>import('./components/platform/Dashboard'));
 const ContactPage=lazy(()=>import('./PublicPages').then(m=>({default:m.ContactPage})));const LegalPage=lazy(()=>import('./PublicPages').then(m=>({default:m.LegalPage})));const EnquiriesPage=lazy(()=>import('./PublicPages').then(m=>({default:m.EnquiriesPage})));
@@ -12,6 +13,7 @@ import './portal.css';
 import './enhancements.css';
 import './upgrade.css';
 import './modern.css';
+import './workspaces.css';
 const AdminDashboard=()=> <PlatformDashboard role='admin'/>;
 const AdminUsersPage=lazy(()=>import('./AdminDashboard/dashscreen/eraser/AdminUsersPage'));
 const AdminUsersCreatePage=lazy(()=>import('./AdminDashboard/dashscreen/eraser/AdminUsersCreatePage'));
@@ -67,6 +69,7 @@ export default function App(){return <BrowserRouter><Suspense fallback={<main cl
 <Route path="/admin-integrations-create" element={<Protected role="admin"><Integrations/></Protected>}/>
 <Route path="/client-dashboard" element={<Protected role="client"><ClientDashboard/></Protected>}/>
 <Route path="/client-notice-submission" element={<Protected role="client"><ClientNoticeSubmission/></Protected>}/>
+<Route path="/client-batches" element={<Protected role="client"><NoticeBatches/></Protected>}/>
 <Route path="/client-defaulters" element={<Protected role="client"><ClientDefaultersPage/></Protected>}/>
 <Route path="/client-defaulters-create" element={<Protected role="client"><ClientDefaultersCreatePage/></Protected>}/>
 <Route path="/client-my-notices" element={<Protected role="client"><ClientMyNotices/></Protected>}/>

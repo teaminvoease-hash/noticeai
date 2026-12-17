@@ -185,54 +185,54 @@ const AdminAdvocatesCreatePage = () => {
   };
 
   return (
-    <AdminPortalLayout activeKey="advocates" title={isEditMode ? "Edit Advocate" : "Create Advocate"} subtitle="Create/edit advocate records and manage status." actions={<><Link className="btn btn-light" to="/admin-advocates">Advocates Display</Link><Link className="btn btn-light" to="/admin-dashboard">Dashboard</Link></>}>
+    <AdminPortalLayout activeKey="advocates" title={isEditMode ? "Edit Advocate" : "Create Advocate"} subtitle="Save the account, then record practising status under Credential checks." actions={<><Link className="btn btn-light" to="/admin-advocates">Advocates</Link><Link className="btn btn-light" to="/admin-dashboard">Dashboard</Link></>}>
       <article className="form-panel">
         <h3>{isEditMode ? "Advocate Edit Form" : "Advocate Create Form"}</h3>
         <form className="crud-form" onSubmit={handleSubmit}>
-          <label>Advocate ID</label>
-          <input type="text" value={form.advocate_id || "Will be generated automatically"} disabled />
+          <label htmlFor="field-advocate-id">Advocate ID</label>
+          <input id="field-advocate-id" type="text" value={form.advocate_id || "Will be generated automatically"} disabled />
 
-          <label>Advocate Name</label>
-          <input type="text" placeholder="Enter advocate name" value={form.name} onChange={(e) => updateField("name", e.target.value)} />
+          <label htmlFor="field-advocate-name">Advocate Name</label>
+          <input id="field-advocate-name" type="text" placeholder="Enter advocate name" value={form.name} onChange={(e) => updateField("name", e.target.value)} />
 
-          <label>Address</label>
-          <input type="text" placeholder="Enter full address" value={form.address} onChange={(e) => updateField("address", e.target.value)} />
+          <label htmlFor="field-address">Address</label>
+          <input id="field-address" type="text" placeholder="Enter full address" value={form.address} onChange={(e) => updateField("address", e.target.value)} />
 
-          <label>Phone</label>
-          <input type="text" placeholder="Enter phone number" value={form.phone} onChange={(e) => updateField("phone", e.target.value)} />
+          <label htmlFor="field-phone">Phone</label>
+          <input id="field-phone" type="text" placeholder="Enter phone number" value={form.phone} onChange={(e) => updateField("phone", e.target.value)} />
 
-          <label>Enrollment No.</label>
-          <input type="text" placeholder="BAR-2020-1123" value={form.enrollmentNo} onChange={(e) => updateField("enrollmentNo", e.target.value)} />
+          <label htmlFor="field-enrollment-no">Enrollment No.</label>
+          <input id="field-enrollment-no" type="text" placeholder="BAR-2020-1123" value={form.enrollmentNo} onChange={(e) => updateField("enrollmentNo", e.target.value)} />
 
-          <label>Bar ID</label>
-          <input type="text" placeholder="Enter Bar ID" value={form.barId} onChange={(e) => updateField("barId", e.target.value)} />
+          <label htmlFor="field-bar-id">Bar ID</label>
+          <input id="field-bar-id" type="text" placeholder="Enter Bar ID" value={form.barId} onChange={(e) => updateField("barId", e.target.value)} />
 
-          <label>City</label>
-          <input type="text" placeholder="Enter city" value={form.city} onChange={(e) => updateField("city", e.target.value)} />
+          <label htmlFor="field-city">City</label>
+          <input id="field-city" type="text" placeholder="Enter city" value={form.city} onChange={(e) => updateField("city", e.target.value)} />
 
-          <label>Email</label>
-          <input type="email" placeholder="advocate@mail.com" value={form.email} onChange={(e) => updateField("email", e.target.value)} />
+          <label htmlFor="field-email">Email</label>
+          <input id="field-email" type="email" placeholder="advocate@mail.com" value={form.email} onChange={(e) => updateField("email", e.target.value)} />
 
-          <label>Upload Aadhaar</label>
-          <input type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => updateField("aadhaarFile", e.target.files?.[0] || null)} />
+          <label htmlFor="field-upload-aadhaar">Upload Aadhaar</label>
+          <input id="field-upload-aadhaar" type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => updateField("aadhaarFile", e.target.files?.[0] || null)} />
           {typeof form.aadhaarFile === "string" && form.aadhaarFile ? <p className="pagination-meta">Current: {form.aadhaarFile}</p> : null}
 
-          <label>Upload PAN</label>
-          <input type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => updateField("panFile", e.target.files?.[0] || null)} />
+          <label htmlFor="field-upload-pan">Upload PAN</label>
+          <input id="field-upload-pan" type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => updateField("panFile", e.target.files?.[0] || null)} />
           {typeof form.panFile === "string" && form.panFile ? <p className="pagination-meta">Current: {form.panFile}</p> : null}
 
-          <label>Upload Bar ID</label>
-          <input type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => updateField("barIdFile", e.target.files?.[0] || null)} />
+          <label htmlFor="field-upload-bar-id">Upload Bar ID</label>
+          <input id="field-upload-bar-id" type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => updateField("barIdFile", e.target.files?.[0] || null)} />
           {typeof form.barIdFile === "string" && form.barIdFile ? <p className="pagination-meta">Current: {form.barIdFile}</p> : null}
 
-          <label>Password</label>
-          <input type="password" placeholder={isEditMode ? "Leave blank to keep same password" : "Enter password"} value={form.password} onChange={(e) => updateField("password", e.target.value)} />
+          <label htmlFor="field-password">Password</label>
+          <input id="field-password" type="password" placeholder={isEditMode ? "Leave blank to keep same password" : "Enter password"} value={form.password} onChange={(e) => updateField("password", e.target.value)} />
 
-          <label>Confirm Password</label>
-          <input type="password" placeholder={isEditMode ? "Leave blank to keep same password" : "Confirm password"} value={form.confirmPassword} onChange={(e) => updateField("confirmPassword", e.target.value)} />
+          <label htmlFor="field-confirm-password">Confirm Password</label>
+          <input id="field-confirm-password" type="password" placeholder={isEditMode ? "Leave blank to keep same password" : "Confirm password"} value={form.confirmPassword} onChange={(e) => updateField("confirmPassword", e.target.value)} />
 
-          <label>Status</label>
-          <select value={form.status} onChange={(e) => updateField("status", e.target.value)}>
+          <label htmlFor="field-status">Status</label>
+          <select id="field-status" value={form.status} onChange={(e) => updateField("status", e.target.value)}>
             <option value="pending">Pending</option>
             <option value="verified">Verified</option>
             <option value="inactive">Inactive</option>

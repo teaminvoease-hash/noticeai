@@ -1,3 +1,4 @@
+import NoticeFee from "./NoticeFee";
 import noticeCategories from './data/categories.json';
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -423,6 +424,9 @@ export default function GuidedRequest() {
           >
             {busy ? "Starting…" : "Start a new request →"}
           </button>
+          <Link className="btn btn-light" to="/client-defaulters">Import Excel or select recipients</Link>
+          <NoticeFee/>
+          <p>Next, review each draft and submit it. Upload your signed authority letter in Profile before submission. After approval, pay for each matter and track advocate review, signing and delivery in My Notices.</p>
           <h3>Your unfinished requests</h3>
           {!list ? (
             <p>Loading saved requests…</p>
@@ -435,7 +439,7 @@ export default function GuidedRequest() {
                   <div>
                     <strong>{d.fields?.subject || "Untitled request"}</strong>
                     <p>
-                      Step {(d.step || 0) + 1} of 5 · saved{" "}
+                      Next — {steps[d.step || 0]} · Step {(d.step || 0) + 1} of 5 · saved{" "}
                       {new Date(d.updatedAt).toLocaleString("en-IN")}
                     </p>
                   </div>
@@ -582,7 +586,7 @@ export default function GuidedRequest() {
                         {errors.defaulterId}
                       </p>
                     )}
-                    {recipient && <p>{recipient.address}</p>}
+                    {recipient && <p>{recipient.address} {recipient.gstin} {recipient.invoiceNumber} {recipient.totalDueAmount>0 && " · ₹"+recipient.totalDueAmount+" due"}</p>}
                     <button
                       type="button"
                       className="btn btn-light"
@@ -707,7 +711,7 @@ export default function GuidedRequest() {
                       Submission does not send a notice to the recipient.
                     </p>
                     <dl className="matter-summary">
-                      <dt>Matter type</dt>
+                      <dt>Estimated fee</dt><dd><NoticeFee/></dd><dt>Matter type</dt>
                       <dd>{form.category}</dd>
                       <dt>Subject</dt>
                       <dd>{form.subject}</dd>

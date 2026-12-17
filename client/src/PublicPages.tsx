@@ -23,9 +23,7 @@ export function LegalPage() {
               Every notice must be vetted and checked by the assigned advocate.
               Necessary corrections and updates, reasoned review notes and
               approval of the exact saved draft are mandatory before signature
-              or issuance. These are platform safeguards; they are not a
-              representation that BCI has approved the platform or its
-              commercial model.
+              or issuance. The platform makes no claim of BCI approval of these safeguards or the commercial model.
             </p>
             <p>
               Administrator authority-letter checks, payment, AI generation and
@@ -43,13 +41,16 @@ export function LegalPage() {
               guaranteed outcomes or outcome-based fees are offered.
             </p>
             <p>
+              For matters across India, the advocate records each relevant state or union territory, the current sources consulted, and how local rules, limitation periods, forum and service requirements apply. The advocate’s State Bar Council may differ from the location of the matter. A single payment can cover multiple requests. Each notice still requires a separate decision and signed final document.
+            </p>
+            <p>
               BCI restrictions on advertising/solicitation, unauthorised
               practice and arrangements for sharing remuneration with
               non-advocates require separate assessment of the actual operator,
               public website, engagement and payment arrangements. Calling a
               payment a “platform fee” does not decide its lawfulness. New
               production financial processing stays paused until independent
-              legal review is recorded in deployment configuration; existing
+              legal review is recorded in deployment configuration. Existing
               records and callbacks remain available.
             </p>
             <p>

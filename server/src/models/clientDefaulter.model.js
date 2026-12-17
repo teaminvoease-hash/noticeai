@@ -10,6 +10,8 @@ const clientDefaulterSchema = new Schema(
     phone: { type: String, default: "" },
     companyName: { type: String, default: "" },
     address: { type: String, default: "" },
+    gstin: String, invoiceNumber: String, invoiceAmount: Number,
+    importKey: { type: String, unique: true, sparse: true },
     totalDueAmount: { type: Number, default: 0 },
     lastInvoiceDate: { type: String, default: "" },
   },

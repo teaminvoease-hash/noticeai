@@ -854,6 +854,7 @@ const createPayment = async (req, res) => {
     await require('mongoose').connection.transaction(async session=>{
       const changed=await ClientNotice.findOneAndUpdate({_id:req.paymentMatter._id,clientId,updatedAt:req.paymentMatter.updatedAt,paymentStatus:{$ne:'Paid'}},{$set:{paymentStatus:'Pending'}},{new:true,session});
       if(!changed)throw Object.assign(new Error('The payment state changed. Refresh before recording another payment.'),{status:409});
+      if(await ClientPayment.exists({clientId,noticeId,method:'PayU',status:'Pending'}).session(session)) throw Object.assign(new Error('A PayU checkout already exists for this matter.'),{status:409});
       [created]=await ClientPayment.create([{clientId,noticeId,txnId:buildId('TXN'),amount,method,billingEmail:billingEmail||'',status:'Pending'}],{session});
     });
 
@@ -988,6 +989,11 @@ const updateClientProfile = async (req, res) => {
   }
 };
 
+async function invoiceFields(body) {
+  const {normalize}=await import('../recipientSheet.mjs');
+  const {gstin,invoiceNumber,invoiceAmount}=normalize({...body,totalDueAmount:body.totalDueAmount||1});
+  return {gstin,invoiceNumber,invoiceAmount};
+}
 const createDefaulter = async (req, res) => {
   try {
     const {
@@ -1001,10 +1007,10 @@ const createDefaulter = async (req, res) => {
       lastInvoiceDate,
     } = req.body;
 
-    if (!clientId || !name || !email || !phone || !companyName || !address || !lastInvoiceDate) {
+    if (!clientId || !name || !address) {
       return res.status(200).json({
         success: false,
-        message: "clientId, name, email, phone, companyName, address and lastInvoiceDate are required",
+        message: "Client, name and address are required",
       });
     }
 
@@ -1016,7 +1022,7 @@ const createDefaulter = async (req, res) => {
       phone: String(phone || "").trim(),
       companyName: String(companyName || "").trim(),
       address: String(address || "").trim(),
-      totalDueAmount: Number(totalDueAmount || 0),
+      ...await invoiceFields(req.body), totalDueAmount: Number(totalDueAmount || 0),
       lastInvoiceDate: String(lastInvoiceDate || "").trim(),
     });
 
@@ -1063,10 +1069,10 @@ const updateDefaulter = async (req, res) => {
       lastInvoiceDate,
     } = req.body;
 
-    if (!clientId || !name || !email || !phone || !companyName || !address || !lastInvoiceDate) {
+    if (!clientId || !name || !address) {
       return res.status(200).json({
         success: false,
-        message: "clientId, name, email, phone, companyName, address and lastInvoiceDate are required",
+        message: "Client, name and address are required",
       });
     }
 
@@ -1087,7 +1093,7 @@ const updateDefaulter = async (req, res) => {
         phone: String(phone || "").trim(),
         companyName: String(companyName || "").trim(),
         address: String(address || "").trim(),
-        totalDueAmount: Number(totalDueAmount || 0),
+        $unset: { importKey: 1 }, ...await invoiceFields(req.body), totalDueAmount: Number(totalDueAmount || 0),
         lastInvoiceDate: String(lastInvoiceDate || "").trim(),
       },
       { new: true }
@@ -1129,3 +1135,4 @@ module.exports = {
   getDefaulterById,
   updateDefaulter,
 };
+module.exports.generateNoticeWithFallback = generateNoticeWithFallback;

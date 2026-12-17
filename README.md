@@ -4,6 +4,8 @@
 
 Restores the Admin, Client and Lawyer portals from `ai.zip`, including the React component source recovered from the supplied build source maps and the existing MongoDB models. Replaces the previous standalone React demo with a single same-origin application: React frontend, Express API, MongoDB persistence, server sessions and private document storage.
 
+See the [NoticeX batch guide, portal audit and release checks](docs/noticex-portal-audit/README.md) for Excel import, client pricing, PayU allocation and pan-India review.
+
 ## Start locally
 
 Requires Node.js 22.12+ and a MongoDB replica set (transactions are used for payments and wallet accounting). MongoDB Atlas is suitable. A standalone MongoDB instance is insufficient for financial operations.

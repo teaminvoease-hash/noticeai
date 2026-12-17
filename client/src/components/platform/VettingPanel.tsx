@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import type { Role } from "@/types/platform";
 interface Review {
+  jurisdiction?: { regions: string[]; source: string; assessment: string };
   revision: number;
   reviewedAt: string;
   note: string;
@@ -38,6 +39,7 @@ export default function VettingPanel({
   onUpdated: () => Promise<unknown>;
 }) {
   const [policy, setPolicy] = useState<{
+      regions: string[];
       checklist: Record<string, string>;
       mandatory: string;
     } | null>(null),
@@ -45,6 +47,9 @@ export default function VettingPanel({
     [checks, setChecks] = useState<Record<string, boolean>>({}),
     [note, setNote] = useState(""),
     [updates, setUpdates] = useState(""),
+    [regions, setRegions] = useState<string[]>([]),
+    [source, setSource] = useState(""),
+    [assessment, setAssessment] = useState(""),
     [route, setRoute] = useState(""),
     [email, setEmail] = useState(""),
     [basis, setBasis] = useState(""),
@@ -53,9 +58,11 @@ export default function VettingPanel({
     [busy, setBusy] = useState(false);
   async function load() {
     const [p, s] = await Promise.all([
-      api<{ checklist: Record<string, string>; mandatory: string }>(
-        "/api/professional-policy",
-      ),
+      api<{
+        regions: string[];
+        checklist: Record<string, string>;
+        mandatory: string;
+      }>("/api/professional-policy"),
       api<Status>("/api/matters/" + matterId + "/professional-review"),
     ]);
     setPolicy(p);
@@ -65,6 +72,9 @@ export default function VettingPanel({
     setChecks({});
     setNote("");
     setUpdates("");
+    setRegions([]);
+    setSource("");
+    setAssessment("");
     setRoute("");
     setEmail("");
     setBasis("");
@@ -109,6 +119,15 @@ export default function VettingPanel({
             <p className="mt-2 whitespace-pre-wrap text-sm leading-7">
               Corrections/updates: {status.review?.updates}
             </p>
+            {status.review?.jurisdiction?.regions?.length ? (
+              <details className="mt-3">
+                <summary>
+                  Local review · {status.review.jurisdiction.regions.join(", ")}
+                </summary>
+                <p>{status.review.jurisdiction.source}</p>
+                <p>{status.review.jurisdiction.assessment}</p>
+              </details>
+            ) : null}
             {role === "lawyer" && !frozen && (
               <Button
                 className="mt-4"
@@ -175,6 +194,7 @@ export default function VettingPanel({
                     status: "approved",
                     revision,
                     vetting: {
+                      jurisdiction: { regions, source, assessment },
                       checklist: checks,
                       note,
                       updates,
@@ -198,6 +218,73 @@ export default function VettingPanel({
               }
             }}
           >
+            <fieldset className="nx-jurisdiction grid gap-3" disabled={busy}>
+              <legend>Applicable law and local requirements</legend>
+              <p>
+                Consider the contract, forum, parties and place of service.
+                Record every relevant state or union territory. The enrolment
+                council alone does not decide jurisdiction.
+              </p>
+              <label htmlFor="jurisdiction-select">
+                Add a state or union territory
+              </label>
+              <select
+                id="jurisdiction-select"
+                required={!regions.length}
+                value=""
+                onChange={(e) => {
+                  if (e.target.value) setRegions([...regions, e.target.value]);
+                }}
+              >
+                <option value="">Select a location</option>
+                {policy?.regions
+                  ?.filter((r) => !regions.includes(r))
+                  .map((r) => (
+                    <option key={r}>{r}</option>
+                  ))}
+              </select>
+              <div>
+                {regions.map((r) => (
+                  <button
+                    type="button"
+                    className="btn btn-light"
+                    key={r}
+                    aria-label={"Remove " + r}
+                    onClick={() => setRegions(regions.filter((s) => s !== r))}
+                  >
+                    {r} ×
+                  </button>
+                ))}
+              </div>
+              <label htmlFor="local-sources">
+                Current statutes, rules or circulars checked, including date or
+                version
+              </label>
+              <input
+                id="local-sources"
+                required
+                minLength={10}
+                maxLength={600}
+                value={source}
+                onChange={(e) => setSource(e.target.value)}
+              />
+              <label htmlFor="local-assessment">
+                Jurisdiction, limitation, notice period, language, service and
+                local requirements
+              </label>
+              <textarea
+                id="local-assessment"
+                required
+                minLength={20}
+                maxLength={1500}
+                value={assessment}
+                onChange={(e) => setAssessment(e.target.value)}
+              />
+              <p>
+                These notes are visible to the client and administrator. Keep
+                private strategy and conflict details out of this record.
+              </p>
+            </fieldset>
             <fieldset className="grid gap-4" disabled={busy}>
               <legend className="mb-4 font-semibold">
                 Your personal professional checks — all mandatory

@@ -5,17 +5,14 @@ import AdminPortalLayout from "./AdminPortalLayout";
 import { fetchData } from "../../../helper/ApiCall";
 import { END_POINT, METHODS } from "../../../helper/helper";
 
-const STANDARD_PRICE = { totalAmount: 5000, platformFee: 1500, advocateFee: 3500 };
-
 const AdminPaymentsCreatePage = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [clients, setClients] = useState([]);
-  const [globalPaymentId, setGlobalPaymentId] = useState("");
   const [formData, setFormData] = useState({
-    paymentScope: "global",
+    paymentScope: "per_client",
     clientId: "",
     clientName: "",
     priceMode: "custom",
@@ -33,28 +30,20 @@ const AdminPaymentsCreatePage = () => {
   const isEditMode = Boolean(editId);
 
   useEffect(() => {
-    const loadReferenceData = async () => {
-      try {
-        const [paymentResult, clientResult] = await Promise.all([
-          fetchData(END_POINT.GetAdminPayment, METHODS.GET),
-          fetchData(END_POINT.GetClient, METHODS.GET),
-        ]);
-
-        const paymentList = paymentResult?.success ? paymentResult.data || [] : [];
-        const existingGlobalPayment = paymentList.find((item) => {
-          const scope = String(item.paymentScope || (item.clientId ? "per_client" : "global")).toLowerCase();
-          return scope === "global";
-        });
-
-        setGlobalPaymentId(existingGlobalPayment?._id || "");
-        setClients(clientResult?.success ? clientResult.data || [] : []);
-      } catch (error) {
-        setGlobalPaymentId("");
-        setClients([]);
-      }
-    };
-    loadReferenceData();
-  }, []);
+    if (isEditMode) return;
+    fetchData(END_POINT.GetClient, METHODS.GET)
+      .then((r) => {
+        if (!r?.success) throw Error();
+        setClients(r.data || []);
+      })
+      .catch(() =>
+        Swal.fire({
+          title: "Unable to load clients",
+          text: "Refresh the page before setting a fee.",
+          icon: "error",
+        }),
+      );
+  }, [isEditMode]);
 
   useEffect(() => {
     if (!isEditMode) return;
@@ -71,17 +60,24 @@ const AdminPaymentsCreatePage = () => {
 
         if (paymentResult?.success && paymentResult?.data) {
           const data = paymentResult.data;
-          const paymentScope = String(data.paymentScope || (data.clientId ? "per_client" : "global")).toLowerCase();
-          const selectedClientId = typeof data.clientId === "object" ? data.clientId?._id || "" : data.clientId || "";
+          const paymentScope = String(
+            data.paymentScope || (data.clientId ? "per_client" : "global"),
+          ).toLowerCase();
+          const selectedClientId =
+            typeof data.clientId === "object"
+              ? data.clientId?._id || ""
+              : data.clientId || "";
           const selectedClientName =
             data.clientName ||
-            (typeof data.clientId === "object" ? data.clientId?.name || "" : "");
+            (typeof data.clientId === "object"
+              ? data.clientId?.name || ""
+              : "");
 
           setFormData({
             paymentScope,
             clientId: selectedClientId,
             clientName: selectedClientName,
-            priceMode: String(data.priceMode || "custom").toLowerCase(),
+            priceMode: "custom",
             totalAmount: Number(data.totalAmount || 0),
             platformFee: Number(data.platformFee || 0),
             advocateFee: Number(data.advocateFee || 0),
@@ -111,7 +107,9 @@ const AdminPaymentsCreatePage = () => {
     }
 
     if (key === "clientId") {
-      const selectedClient = clients.find((client) => String(client._id) === String(value));
+      const selectedClient = clients.find(
+        (client) => String(client._id) === String(value),
+      );
       setFormData((prev) => ({
         ...prev,
         clientId: value,
@@ -120,14 +118,6 @@ const AdminPaymentsCreatePage = () => {
       return;
     }
 
-    if (key === "priceMode") {
-      if (value === "standard") {
-        setFormData((prev) => ({ ...prev, priceMode: "standard", ...STANDARD_PRICE }));
-      } else {
-        setFormData((prev) => ({ ...prev, priceMode: "custom", totalAmount: "", platformFee: "", advocateFee: "" }));
-      }
-      return;
-    }
     setFormData((prev) => ({ ...prev, [key]: value }));
   };
 
@@ -148,8 +138,10 @@ const AdminPaymentsCreatePage = () => {
     try {
       const payload = {
         paymentScope: formData.paymentScope,
-        clientId: formData.paymentScope === "per_client" ? formData.clientId : "",
-        clientName: formData.paymentScope === "per_client" ? formData.clientName : "",
+        clientId:
+          formData.paymentScope === "per_client" ? formData.clientId : "",
+        clientName:
+          formData.paymentScope === "per_client" ? formData.clientName : "",
         priceMode: formData.priceMode,
         totalAmount: Number(formData.totalAmount || 0),
         platformFee: Number(formData.platformFee || 0),
@@ -158,23 +150,23 @@ const AdminPaymentsCreatePage = () => {
         notes: formData.notes,
       };
 
-      const targetId =
-        isEditMode
-          ? editId
-          : formData.paymentScope === "global" && globalPaymentId
-            ? globalPaymentId
-            : "";
-
+      const targetId = isEditMode ? editId : "";
       const result = targetId
-        ? await fetchData(`${END_POINT.UpdateAdminPayment}${targetId}`, METHODS.POST, payload)
+        ? await fetchData(
+            `${END_POINT.UpdateAdminPayment}${targetId}`,
+            METHODS.POST,
+            payload,
+          )
         : await fetchData(END_POINT.CreateAdminPayment, METHODS.POST, payload);
 
-      const isUpdatingExistingGlobal = !isEditMode && formData.paymentScope === "global" && Boolean(globalPaymentId);
-      const successTitle = isEditMode || isUpdatingExistingGlobal ? "Payment Updated" : "Payment Created";
-      const successText = isEditMode || isUpdatingExistingGlobal
-        ? "Payment updated successfully"
-        : "Payment created successfully";
-      const failureTitle = isEditMode || isUpdatingExistingGlobal ? "Update Failed" : "Create Failed";
+      const successTitle = isEditMode
+        ? "Notice fee updated"
+        : "Notice fee saved";
+      const successText =
+        formData.status === "verified"
+          ? "This fee applies to new checkouts. Existing payment records stay unchanged."
+          : "Only verified fees apply at checkout.";
+      const failureTitle = "Unable to save fee";
 
       if (result?.success) {
         Swal.fire({
@@ -187,7 +179,7 @@ const AdminPaymentsCreatePage = () => {
       } else {
         Swal.fire({
           title: failureTitle,
-          text: result?.message || "Could not save payment",
+          text: result?.message || "Could not save fee",
           icon: "error",
           confirmButtonColor: "#175c8f",
         });
@@ -205,8 +197,129 @@ const AdminPaymentsCreatePage = () => {
   };
 
   return (
-    <AdminPortalLayout activeKey="payments" title={isEditMode ? "Edit Payment" : "Create Payment"} subtitle="Create payment and fee split records." actions={<><Link className="btn btn-light" to="/admin-payments">Payments Display</Link><Link className="btn btn-light" to="/admin-dashboard">Dashboard</Link></>}>
-      <article className="form-panel"><h3>{isEditMode ? "Payment Edit Form" : "Payment Create Form"}</h3><form className="crud-form" onSubmit={handleSubmit}><label>Pricing Scope</label><div className="price-toggle"><label><input type="radio" name="paymentScope" checked={formData.paymentScope === "global"} onChange={() => handleChange("paymentScope", "global")} /><span className="toggle-pill">Global</span></label><label><input type="radio" name="paymentScope" checked={formData.paymentScope === "per_client"} onChange={() => handleChange("paymentScope", "per_client")} /><span className="toggle-pill">Per Client</span></label></div>{formData.paymentScope === "per_client" ? <><label>Select Client</label><select value={formData.clientId} onChange={(e) => handleChange("clientId", e.target.value)}><option value="">Select Client</option>{clients.map((client) => (<option key={client._id} value={client._id}>{client.name || client.client_name || "Unnamed Client"}{client.client_id ? ` (${client.client_id})` : ""}</option>))}</select></> : null}<label>Price Mode</label><div className="price-toggle"><label><input type="radio" name="priceMode" checked={formData.priceMode === "custom"} onChange={() => handleChange("priceMode", "custom")} /><span className="toggle-pill">Custom Price</span></label><label><input type="radio" name="priceMode" checked={formData.priceMode === "standard"} onChange={() => handleChange("priceMode", "standard")} /><span className="toggle-pill">Standard Price</span></label></div><label>Total Amount</label><input type="number" placeholder="Enter total amount" value={formData.totalAmount} onChange={(e) => handleChange("totalAmount", e.target.value)} disabled={formData.priceMode === "standard"} /><label>Platform Fee</label><input type="number" placeholder="Enter platform fee" value={formData.platformFee} onChange={(e) => handleChange("platformFee", e.target.value)} disabled={formData.priceMode === "standard"} /><label>Advocate Fee</label><input type="number" placeholder="Enter advocate fee" value={formData.advocateFee} onChange={(e) => handleChange("advocateFee", e.target.value)} disabled={formData.priceMode === "standard"} /><label>Status</label><select value={formData.status} onChange={(e) => handleChange("status", e.target.value)}><option value="pending">Pending</option><option value="verified">Verified</option><option value="reject">Reject</option></select><label>Ledger/Invoice Notes</label><textarea placeholder="Upload ledger and invoice details" value={formData.notes} onChange={(e) => handleChange("notes", e.target.value)} /><div className="crud-actions"><button type="submit" className="btn btn-primary" disabled={loading || submitting}>{loading ? "Loading..." : submitting ? (isEditMode ? "Updating..." : "Creating...") : (isEditMode ? "Update Payment" : "Create Payment")}</button></div></form></article>
+    <AdminPortalLayout
+      activeKey="payments"
+      title={isEditMode ? "Edit notice fee" : "Set notice fee"}
+      subtitle="Select a client or change the default for all clients. Verified fees apply to new checkouts. The latest verified client fee overrides the global fee."
+      actions={
+        <>
+          <Link className="btn btn-light" to="/admin-payments">
+            All fees
+          </Link>
+          <Link className="btn btn-light" to="/admin-dashboard">
+            Dashboard
+          </Link>
+        </>
+      }
+    >
+      <article className="form-panel">
+        <h3>{isEditMode ? "Edit fee per notice" : "Set fee per notice"}</h3>
+        <form className="crud-form" onSubmit={handleSubmit}>
+          <label>Pricing Scope</label>
+          <div className="price-toggle">
+            <label>
+              <input
+                type="radio"
+                disabled={isEditMode}
+                name="paymentScope"
+                checked={formData.paymentScope === "global"}
+                onChange={() => handleChange("paymentScope", "global")}
+              />
+              <span className="toggle-pill">Global</span>
+            </label>
+            <label>
+              <input
+                type="radio"
+                disabled={isEditMode}
+                name="paymentScope"
+                checked={formData.paymentScope === "per_client"}
+                onChange={() => handleChange("paymentScope", "per_client")}
+              />
+              <span className="toggle-pill">Per Client</span>
+            </label>
+          </div>
+          {formData.paymentScope === "per_client" ? (
+            <>
+              <label htmlFor="field-select-client">Select Client</label>
+              <select
+                id="field-select-client"
+                required
+                disabled={isEditMode}
+                value={formData.clientId}
+                onChange={(e) => handleChange("clientId", e.target.value)}
+              >
+                <option value="">Select Client</option>
+                {clients.map((client) => (
+                  <option key={client._id} value={client._id}>
+                    {client.name || client.client_name || "Unnamed Client"}
+                    {client.client_id ? ` (${client.client_id})` : ""}
+                  </option>
+                ))}
+              </select>
+            </>
+          ) : null}
+          <p>
+            Enter the agreed fixed fee for one notice. A batch uses this amount
+            for each eligible notice. Never use a percentage of the debt or a
+            recovery-based fee.
+          </p>
+          <label htmlFor="field-fee-per-notice">Fee per notice (₹)</label>
+          <input
+            id="field-fee-per-notice"
+            type="number"
+            required
+            min="0.01"
+            step="0.01"
+            placeholder="Enter total amount"
+            value={formData.totalAmount}
+            onChange={(e) => handleChange("totalAmount", e.target.value)}
+            disabled={!!(formData.platformFee || formData.advocateFee)}
+          />
+          {formData.platformFee || formData.advocateFee ? (
+            <p>
+              Existing ledger amounts · Platform ₹{formData.platformFee} ·
+              Advocate ₹{formData.advocateFee}. Review the agreement before
+              replacing a legacy fee. Create a new fee to change the amount.
+            </p>
+          ) : null}
+          <label htmlFor="field-status">Status</label>
+          <select
+            id="field-status"
+            value={formData.status}
+            onChange={(e) => handleChange("status", e.target.value)}
+          >
+            <option value="pending">Pending</option>
+            <option value="verified">Verified — apply fee</option>
+            <option value="reject">Reject</option>
+          </select>
+          <label htmlFor="field-ledger-invoice-notes">
+            Ledger/Invoice Notes
+          </label>
+          <textarea
+            id="field-ledger-invoice-notes"
+            placeholder="Agreement reference and scope of service"
+            value={formData.notes}
+            onChange={(e) => handleChange("notes", e.target.value)}
+          />
+          <div className="crud-actions">
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={loading || submitting}
+            >
+              {loading
+                ? "Loading..."
+                : submitting
+                  ? isEditMode
+                    ? "Updating..."
+                    : "Creating..."
+                  : isEditMode
+                    ? "Save fee"
+                    : "Set notice fee"}
+            </button>
+          </div>
+        </form>
+      </article>
     </AdminPortalLayout>
   );
 };

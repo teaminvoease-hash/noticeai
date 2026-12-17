@@ -2,7 +2,8 @@ import { useHashNavigation } from "@/hooks/useHashNavigation";
 import StagingBanner from "./StagingBanner";
 import { useClientUpdates } from "@/lib/notifications";
 import { useEffect, useState, useRef, type ReactNode } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import WorkflowGuide from "./WorkflowGuide";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { Command } from "cmdk";
 import {
@@ -79,8 +80,14 @@ const nav: Record<Role, NavItem[]> = {
     },
     {
       key: "defaulters",
-      label: "Recipients",
+      label: "Recipients & Excel",
       to: "/client-defaulters",
+      icon: Users,
+    },
+    {
+      key: "batches",
+      label: "Notice batches",
+      to: "/client-batches",
       icon: Users,
     },
     {
@@ -109,7 +116,12 @@ const nav: Record<Role, NavItem[]> = {
     },
   ],
   admin: [
-    {key:"credentials",label:"Credential checks",to:"/admin-credential-checks",icon:ShieldCheck},
+    {
+      key: "credentials",
+      label: "Credential checks",
+      to: "/admin-credential-checks",
+      icon: ShieldCheck,
+    },
     {
       key: "enquiries",
       label: "Business enquiries",
@@ -218,6 +230,24 @@ const nav: Record<Role, NavItem[]> = {
     },
   ],
 };
+const groups: Record<Role, [string, string[]][]> = {
+  client: [
+    ["Workspace", ["dashboard", "profile", "notifications"]],
+    ["Notice requests", ["defaulters", "submit", "batches", "notices"]],
+    ["Records", ["documents", "payments", "delivery", "downloads"]],
+  ],
+  lawyer: [
+    ["Workspace", ["dashboard", "profile"]],
+    ["Matters", ["assigned", "requests", "requests-display", "signed"]],
+    ["Accounts", ["wallet", "withdrawals"]],
+  ],
+  admin: [
+    ["Workspace", ["dashboard", "enquiries"]],
+    ["Access", ["users", "advocates", "credentials"]],
+    ["Matters", ["notices", "operations", "documents"]],
+    ["Management", ["payments", "withdrawals", "templates", "integrations"]],
+  ],
+};
 const roleName: Record<Role, string> = {
   client: "Client workspace",
   admin: "Administration",
@@ -240,6 +270,9 @@ export default function RoleShell({
   actions,
   children,
 }: ShellProps) {
+  const { pathname } = useLocation();
+  const current =
+    nav[role].find((item) => item.to === pathname)?.key || activeKey;
   const notifications = useClientUpdates(role === "client");
   const user = useSelector(
       (s: unknown) =>
@@ -288,40 +321,49 @@ export default function RoleShell({
   function navigation() {
     return (
       <>
-        <Link to="/" className="shell-brand" aria-label="ResolveX home">
+        <Link to="/" className="shell-brand" aria-label="NoticeX home">
           <span className="shell-mark">
             <Scales size={23} weight="duotone" />
           </span>
           <span>
-            ResolveX<small>NOTICE INTELLIGENCE</small>
+            NoticeX<small>NOTICE MANAGEMENT</small>
           </span>
         </Link>
         <div className="shell-workspace">
           <span className="shell-avatar">{name.slice(0, 1).toUpperCase()}</span>
           <div>
             <strong>{roleName[role]}</strong>
-            <small>Secure matter management</small>
+            <small>Private workspace</small>
           </div>
         </div>
-        <p className="shell-label">WORKSPACE</p>
         <nav aria-label={roleName[role]}>
-          {nav[role].map((item) => (
-            <Link
-              key={item.key}
-              to={item.to}
-              onClick={() => setMobile(false)}
-              aria-current={activeKey === item.key ? "page" : undefined}
-              className={
-                "shell-nav-link " + (activeKey === item.key ? "is-active" : "")
-              }
-            >
-              <item.icon
-                size={19}
-                weight={activeKey === item.key ? "duotone" : "regular"}
-              />
-              <span>{item.label}</span>
-              {activeKey === item.key && <span className="shell-active-dot" />}
-            </Link>
+          {groups[role].map(([title, keys]) => (
+            <div key={title}>
+              <p className="shell-label">{title}</p>
+              {keys
+                .map((key) => nav[role].find((item) => item.key === key)!)
+                .map((item) => (
+                  <Link
+                    key={item.key}
+                    to={item.to}
+                    onClick={() => setMobile(false)}
+                    aria-current={current === item.key ? "page" : undefined}
+                    className={
+                      "shell-nav-link " +
+                      (current === item.key ? "is-active" : "")
+                    }
+                  >
+                    <item.icon
+                      size={19}
+                      weight={current === item.key ? "duotone" : "regular"}
+                    />
+                    <span>{item.label}</span>
+                    {current === item.key && (
+                      <span className="shell-active-dot" />
+                    )}
+                  </Link>
+                ))}
+            </div>
           ))}
         </nav>
         <div className="shell-sidebar-footer">
@@ -344,7 +386,8 @@ export default function RoleShell({
       <aside className="shell-sidebar">{navigation()}</aside>
       <Dialog open={mobile} onOpenChange={setMobile}>
         <DialogContent
-          className="shell-mobile-dialog" placement="left"
+          className="shell-mobile-dialog"
+          placement="left"
           onCloseAutoFocus={(event) => {
             event.preventDefault();
             mobileTrigger.current?.focus();
@@ -396,14 +439,28 @@ export default function RoleShell({
                     : "/" + role + "-dashboard"
                 }
                 aria-label={
-                  role === "client" ? `Open notifications, ${notifications.unreadCount} unread` : "Open work queue"
+                  role === "client"
+                    ? `Open notifications, ${notifications.unreadCount} unread`
+                    : "Open work queue"
                 }
               >
                 <Bell size={20} />
-                {role === "client" && notifications.unreadCount > 0 && <span className="rounded-full bg-primary px-1.5 text-xs text-white">{notifications.unreadCount > 99 ? "99+" : notifications.unreadCount}</span>}
+                {role === "client" && notifications.unreadCount > 0 && (
+                  <span className="rounded-full bg-primary px-1.5 text-xs text-white">
+                    {notifications.unreadCount > 99
+                      ? "99+"
+                      : notifications.unreadCount}
+                  </span>
+                )}
               </Link>
             </Button>
-            {role === "client" && <span role="status" className="sr-only">{notifications.loaded ? `${notifications.unreadCount} unread client updates` : ""}</span>}
+            {role === "client" && (
+              <span role="status" className="sr-only">
+                {notifications.loaded
+                  ? `${notifications.unreadCount} unread client updates`
+                  : ""}
+              </span>
+            )}
             <span className="shell-avatar" title={name}>
               {name
                 .split(" ")
@@ -427,7 +484,7 @@ export default function RoleShell({
           <div className="shell-page-heading">
             <div>
               <div className="flex items-center gap-2">
-                <p className="shell-kicker">RESOLVEX WORKSPACE</p>
+                <p className="shell-kicker">NOTICEX</p>
                 <Badge>
                   {role === "lawyer"
                     ? "Advocate"
@@ -441,6 +498,14 @@ export default function RoleShell({
             </div>
             {actions && <div className="shell-page-actions">{actions}</div>}
           </div>
+          <WorkflowGuide
+            key={pathname}
+            role={role}
+            expanded={
+              current === "dashboard" &&
+              !window.matchMedia("(max-width: 780px)").matches
+            }
+          />
           <div className="shell-module admin-module-wrap">{children}</div>
           <footer className="shell-content-footer">
             ResolveX by CredEnd{" "}
@@ -464,7 +529,7 @@ export default function RoleShell({
               autoFocus
               value={query}
               onValueChange={setQuery}
-              placeholder="Notice ID, subject or client name…"
+              placeholder="Notice, recipient, client, invoice or batch…"
               className="min-h-12 w-full border-y px-5 text-sm outline-none"
               aria-label="Search matters"
             />
@@ -482,12 +547,21 @@ export default function RoleShell({
                 <>
                   {matters
                     .filter((n) =>
-                      [n.noticeId, n.subject, n.clientName]
+                      [
+                        n.noticeId,
+                        n.subject,
+                        n.clientName,
+                        n.defaulterName,
+                        n.batchInvoice,
+                        n.batchGstin,
+                        n.trackingId,
+                        n.batchId,
+                      ]
                         .join(" ")
                         .toLowerCase()
-                        .includes(query.toLowerCase()),
+                        .includes(query.trim().toLowerCase()),
                     )
-                    .slice(0, 8)
+
                     .map((n) => (
                       <Command.Item
                         key={n._id}
@@ -507,7 +581,9 @@ export default function RoleShell({
                             {n.subject}
                           </strong>
                           <span className="text-xs text-muted-foreground">
-                            {n.noticeId} · {n.workflow.label}
+                            {n.noticeId} ·{" "}
+                            {n.batchInvoice && n.batchInvoice + " · "}
+                            {n.workflow.label}
                           </span>
                         </div>
                         <ArrowRight size={16} />

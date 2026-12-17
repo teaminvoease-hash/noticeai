@@ -1,5 +1,15 @@
 const { AdminPayment } = require("../models/adminPayment.model");
 
+const { Client } = require("../models/client.model");
+async function validateFee(body, clientId, scope) {
+  if (!allowedPaymentScopes.includes(scope)) throw Error("Select a valid pricing scope");
+  if (scope === "per_client" && (typeof clientId !== "string" || !/^[a-f0-9]{24}$/.test(clientId) || !await Client.exists({_id:clientId}))) throw Error("Select an existing client");
+  const amounts = [body.totalAmount, body.platformFee ?? 0, body.advocateFee ?? 0];
+  if (amounts.some(v => !/^[0-9]{1,10}(\.[0-9]{1,2})?$/.test(String(v))) || Number(body.totalAmount)<=0)
+    throw Error("Set a positive notice fee and non-negative shares with at most two decimal places");
+  const [total,platform,advocate]=amounts.map(v=>Math.round(Number(v)*100));
+  if ((platform || advocate) && platform+advocate!==total) throw Error("Platform and advocate shares must add up to the notice fee");
+}
 const allowedStatuses = ["pending", "verified", "reject"];
 const allowedPriceModes = ["standard", "custom"];
 const allowedPaymentScopes = ["global", "per_client"];
@@ -31,6 +41,7 @@ const createPayment = async (req, res) => {
     const normalizedScope = String(paymentScope || "global").toLowerCase();
     const finalScope = allowedPaymentScopes.includes(normalizedScope) ? normalizedScope : "global";
     const finalClientId = finalScope === "per_client" ? clientId || null : null;
+    await validateFee(req.body, finalClientId, normalizedScope);
     const finalClientName = finalScope === "per_client" ? String(clientName || "").trim() : "";
 
     const created = await AdminPayment.create({
@@ -69,6 +80,7 @@ const updatePayment = async (req, res) => {
     const finalClientId = finalScope === "per_client"
       ? (req.body.clientId || existing.clientId || null)
       : null;
+    await validateFee(req.body, finalClientId, normalizedScope);
     const finalClientName = finalScope === "per_client"
       ? String(req.body.clientName || existing.clientName || "").trim()
       : "";

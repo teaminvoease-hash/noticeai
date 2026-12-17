@@ -50,6 +50,7 @@ module.exports = {
     new Schema(
       {
         noticeId: { type: String, index: true, required: true },
+        jurisdiction: { regions: [String], source: String, assessment: String },
         serviceRoute: { mode: String, email: String, basis: String },
         policyVersion: String,
         lawyerId: String,

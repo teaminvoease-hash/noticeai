@@ -1,0 +1,612 @@
+/* The same navigation, controls and matter stages are used by all three roles. */
+.workspace-shell {
+  background: #f4f7fb;
+  color: #162e48;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.workspace-shell .shell-sidebar,
+.shell-mobile-dialog[role="dialog"] {
+  background: #102943;
+  border-color: #1f3b57;
+  color: #fff;
+  padding: 22px 14px 16px;
+  scrollbar-width: thin;
+  scrollbar-color: #456383 #102943;
+}
+.shell-brand,
+.shell-brand:hover {
+  color: #fff;
+  padding-bottom: 20px;
+}
+.shell-brand small {
+  font-size: 9px;
+  color: #c1d4e8;
+  letter-spacing: 1.4px;
+}
+.shell-brand .shell-mark {
+  background: #214364;
+  color: #ffdb90;
+}
+.shell-workspace {
+  background: #183653;
+  border-color: #30516d;
+  margin: 0 0 4px;
+}
+.shell-workspace small,
+.shell-sidebar-footer {
+  color: #b8cfdf;
+  font-size: 11px;
+}
+.shell-workspace strong {
+  color: #fff;
+  font-size: 13px;
+}
+.shell-label {
+  margin: 19px 12px 5px;
+  text-transform: uppercase;
+  color: #a2bcd5;
+  font-size: 10px;
+}
+.shell-nav-link {
+  color: #dfeaf8;
+  min-height: 40px;
+  padding: 9px 12px;
+  font-weight: 500;
+  margin: 1px 0;
+  line-height: 1.3;
+}
+.shell-nav-link:hover {
+  color: #fff;
+  background: #254868;
+}
+.shell-nav-link.is-active {
+  color: #fff;
+  background: #225684;
+  box-shadow: inset 3px 0 #ffd37b;
+  font-weight: 650;
+}
+.shell-active-dot {
+  background: #ffd37b;
+}
+.shell-sidebar-footer {
+  margin-top: 20px;
+  border-color: #30516d;
+  padding-top: 14px;
+}
+.shell-sidebar :focus-visible,
+.shell-mobile-dialog :focus-visible {
+  outline: 3px solid #ffdb90;
+  outline-offset: 1px;
+}
+.shell-main :focus-visible {
+  outline: 3px solid #206abd;
+  outline-offset: 2px;
+}
+.shell-main .shell-topbar {
+  height: 64px;
+}
+.shell-breadcrumb,
+.shell-main .shell-content-footer,
+.shell-main .shell-content-footer span {
+  font-size: 12px;
+  line-height: 1.6;
+}
+.shell-content .shell-page-heading {
+  margin-bottom: 18px;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.shell-page-heading > div,
+.shell-module,
+.shell-module :where(form, fieldset, section, article, div) {
+  min-width: 0;
+}
+.shell-page-heading h1 {
+  font-size: clamp(24px, 2.35vw, 34px);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+.shell-page-heading > div > p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #4c6078;
+  max-width: 74ch;
+}
+.shell-page-heading .shell-kicker {
+  letter-spacing: 1.4px;
+  font-size: 10px;
+}
+.shell-page-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.shell-page-actions a,
+.shell-page-actions button {
+  min-height: 42px;
+  font-size: 14px;
+}
+.nx-guide {
+  background: white;
+  border-radius: 12px;
+  border: 1px solid #d9e3ed;
+  margin: 0 0 20px;
+}
+.nx-guide summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  color: #164e7a;
+  font-weight: 650;
+  padding: 12px 18px;
+  cursor: pointer;
+  list-style: none;
+}
+.nx-guide summary::-webkit-details-marker {
+  display: none;
+}
+.nx-guide[open] svg {
+  transform: rotate(180deg);
+}
+.nx-guide ol,
+.nx-progress {
+  display: grid;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.nx-guide ol {
+  grid-template-columns: repeat(5, 1fr);
+  border-top: 1px solid #e1eaf3;
+}
+.nx-guide li + li {
+  border-left: 1px solid #e1eaf3;
+}
+.nx-guide a {
+  display: block;
+  text-decoration: none;
+  color: #102f52;
+  padding: 14px 16px;
+  height: 100%;
+}
+.nx-guide a:hover {
+  background: #f0f6fb;
+}
+.nx-guide span:not(summary span),
+.nx-progress span {
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #174f80;
+  background: #e4effb;
+}
+.nx-guide strong {
+  display: block;
+  margin: 6px 0 3px;
+  font-size: 14px;
+}
+.nx-guide a:hover strong {
+  text-decoration: underline;
+}
+.nx-guide small {
+  display: block;
+  font-size: 13px;
+  color: #4a6075;
+  line-height: 1.5;
+}
+.nx-progress {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  margin: 0 0 24px;
+  gap: 6px;
+}
+.nx-progress li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: #52667b;
+  font-size: 12px;
+  border-top: 3px solid #dee6ee;
+  padding-top: 10px;
+}
+.nx-progress .done {
+  color: #106653;
+  border-color: #339d87;
+}
+.nx-progress .done span {
+  color: #146653;
+  background: #e3f4ee;
+}
+.nx-progress [aria-current] {
+  border-color: #1b60a3;
+  color: #164e84;
+  font-weight: 750;
+}
+.nx-progress [aria-current] span {
+  color: white;
+  background: #195c99;
+}
+.nx-next,
+.nx-bill a,
+.nx-feedback a {
+  color: #12599a;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+.nx-next {
+  display: inline-block;
+  margin: 4px 0 14px;
+}
+.shell-module .dashboard-stat {
+  padding: 18px;
+  border-color: #dae4ee;
+  box-shadow: 0 2px 4px #153b6005;
+}
+.shell-module .dashboard-stat p,
+.shell-module .dashboard-queue strong,
+.shell-module .dashboard-matter-name strong {
+  font-size: 14px;
+  color: #163653;
+}
+.shell-module .dashboard-stat strong {
+  font-size: 30px;
+  line-height: 1.15;
+  margin: 12px 0;
+  color: #153d65;
+}
+.shell-module .dashboard-stat span,
+.shell-module .dashboard-queue small,
+.shell-module .dashboard-matter-name small {
+  font-size: 12px;
+  line-height: 1.6;
+  color: #4c6078;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.shell-module .dashboard-stat a {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+.shell-module .dashboard-stat:has(a[href="#action-queue"]) {
+  background: #fffbf2;
+  border-color: #ebd9b1;
+}
+.shell-module .dashboard-stat:has(a[href="#action-queue"]) strong {
+  color: #865519;
+}
+.shell-module .professional-notice {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.nx-search {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 8px;
+  border: 1px solid #b4c7d9;
+  margin-bottom: 12px;
+}
+.nx-pages,
+.nx-batch-filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 18px 0 12px;
+}
+.nx-pages span {
+  margin-right: auto;
+}
+.workspace-shell .shell-module :is(.table-panel, .form-panel, .panel) {
+  border-radius: 14px;
+  border: 1px solid #dbe5ef;
+  box-shadow: 0 3px 8px #153b6005;
+  overflow-wrap: anywhere;
+}
+.workspace-shell .shell-module .panel {
+  background: #fff;
+  padding: clamp(16px, 2vw, 26px);
+}
+.workspace-shell
+  .shell-module
+  :is(.form-panel, .table-panel, .panel)
+  > :is(h2, h3) {
+  font-size: 19px !important;
+  letter-spacing: -0.02em;
+  color: #193858 !important;
+  font-weight: 680;
+}
+.workspace-shell .shell-module .crud-table :is(th, td) {
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+  padding: 13px 14px !important;
+  overflow-wrap: normal;
+}
+.workspace-shell .shell-module .crud-table th {
+  color: #314d68 !important;
+  background: #eef4f9 !important;
+  font-size: 12px !important;
+}
+.shell-module .crud-table tbody tr:hover td {
+  background: #f3f8fe;
+}
+.workspace-shell .shell-module .table-scroll {
+  max-width: 100%;
+  overflow: auto;
+  scrollbar-color: #8097b0 #ecf1f6;
+}
+.workspace-shell .shell-module .btn,
+.workspace-shell .shell-page-actions .btn {
+  font-size: 13px !important;
+  line-height: 1.35;
+  min-height: 42px !important;
+  font-weight: 600 !important;
+  border-radius: 8px !important;
+  white-space: normal;
+}
+.workspace-shell .shell-module .btn-primary,
+.workspace-shell .shell-page-actions .btn-primary {
+  background: #17558e !important;
+  border-color: #17558e !important;
+  color: #fff !important;
+}
+.workspace-shell .shell-module .btn-primary:hover {
+  background: #113f6c !important;
+}
+.workspace-shell .shell-module .btn:disabled {
+  opacity: 0.62;
+  cursor: not-allowed;
+}
+.workspace-shell
+  .shell-module
+  :is(.crud-form label, .form-label, .pagination-meta, .search-row label) {
+  font-size: 13px !important;
+  color: #314b65 !important;
+}
+.shell-module .form-label {
+  display: block;
+  font-weight: 600;
+  margin: 0 0 6px;
+}
+.workspace-shell
+  .shell-module
+  :is(
+    .form-control,
+    .crud-form input,
+    .crud-form select,
+    .crud-form textarea,
+    .search-row input,
+    .search-row select,
+    .nx-jurisdiction input,
+    .nx-jurisdiction select,
+    .nx-jurisdiction textarea
+  ):not([type="checkbox"], [type="radio"]) {
+  min-height: 44px !important;
+  font-size: 14px !important;
+  max-width: 100%;
+  min-width: 0;
+  border: 1px solid #b4c7d9 !important;
+  padding: 10px 12px !important;
+  border-radius: 8px !important;
+  background: #fff;
+  color: #18344f;
+}
+.shell-module
+  :is(
+    .form-control,
+    .nx-jurisdiction input,
+    .nx-jurisdiction textarea,
+    .nx-jurisdiction select
+  ) {
+  width: 100%;
+}
+.workspace-shell .shell-module input[type="file"] {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+}
+.shell-module input[type="file"]::file-selector-button {
+  background: #e3effa;
+  color: #114d80;
+  font-weight: 600;
+  border: 0;
+  border-radius: 6px;
+  padding: 9px 12px;
+  margin-right: 8px;
+  cursor: pointer;
+}
+.shell-module input:is([type="checkbox"], [type="radio"]) {
+  accent-color: #185991;
+}
+.nx-bill,
+.nx-feedback,
+.nx-jurisdiction {
+  padding: clamp(14px, 2vw, 24px);
+  margin: 18px 0;
+  border: 1px solid #c4d9ee;
+  background: #f2f8fe;
+  border-radius: 12px;
+  color: #163553;
+}
+.nx-bill-top {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  gap: 16px;
+  align-items: center;
+}
+.nx-bill-top strong {
+  font-size: 22px;
+  letter-spacing: -0.025em;
+}
+.nx-bill h2,
+.nx-bill h3,
+.nx-jurisdiction legend {
+  font-size: 17px;
+  font-weight: 700;
+}
+.nx-bill p,
+.nx-feedback {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #405871;
+}
+.nx-bill > p {
+  margin-top: 12px;
+}
+.nx-bill-review {
+  display: grid;
+  gap: 14px;
+  border-top: 1px solid #c4d9ee;
+  margin-top: 16px;
+  padding-top: 16px;
+}
+.nx-bill-review .table-scroll {
+  max-height: 260px;
+  background: white;
+}
+.nx-bill-review th {
+  position: sticky;
+  top: 0;
+}
+.nx-bill-review label {
+  display: flex;
+  gap: 10px;
+  font-weight: 550;
+  align-items: flex-start;
+}
+.nx-bill-review input {
+  flex: 0 0 18px;
+  height: 18px;
+  margin-top: 2px;
+}
+.nx-bill-review button {
+  justify-self: start;
+}
+@media (max-width: 1150px) {
+  .nx-progress {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: 14px;
+  }
+  .nx-guide a {
+    padding: 12px 10px;
+  }
+  .nx-bill-top {
+    grid-template-columns: auto 1fr;
+  }
+  .nx-bill-top strong {
+    grid-column: 1 / -1;
+  }
+  .nx-bill-top button {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+@media (max-width: 780px) {
+  .nx-guide ol {
+    grid-template-columns: 1fr;
+  }
+  .nx-guide li + li {
+    border-left: 0;
+    border-top: 1px solid #e1eaf3;
+  }
+  .nx-guide a {
+    padding: 12px 14px 12px 50px;
+    position: relative;
+  }
+  .nx-guide a span {
+    position: absolute;
+    top: 13px;
+    left: 14px;
+  }
+  .nx-guide a strong {
+    margin: 0;
+  }
+  .nx-guide a small {
+    font-size: 13px;
+  }
+  .workspace-shell .shell-module :is(.table-panel, .form-panel, .panel) {
+    padding: 16px !important;
+  }
+  .workspace-shell .shell-module .search-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .workspace-shell .shell-module .search-row :is(input, select) {
+    flex: 1 1 100%;
+    width: 100% !important;
+  }
+  .workspace-shell .shell-module .btn {
+    min-height: 44px !important;
+  }
+  .workspace-shell .shell-module input:not([type="checkbox"], [type="radio"]),
+  .workspace-shell .shell-module select,
+  .workspace-shell .shell-module textarea {
+    font-size: 16px !important;
+  }
+  .nx-progress {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .nx-progress li {
+    flex-direction: row;
+    align-items: center;
+    padding: 5px 0;
+    border-top-width: 2px;
+  }
+  .nx-pages span {
+    width: 100%;
+  }
+  .shell-content-footer {
+    flex-wrap: wrap;
+  }
+}
+.nx-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.nx-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: center;
+  padding: 16px 4px;
+  gap: 18px;
+  border-top: 1px solid #dbe5ef;
+}
+.nx-list li:hover {
+  background: #f8fbfe;
+}
+.nx-list li > div:first-child a {
+  color: #0e5390;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 15px;
+  font-weight: 650;
+}
+.nx-list small {
+  display: block;
+  color: #4c6078;
+  font-size: 13px;
+  margin-top: 4px;
+}
+.nx-list .btn {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+@media (max-width: 780px) {
+  .nx-list li {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
