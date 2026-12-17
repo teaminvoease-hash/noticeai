@@ -1,3 +1,11 @@
+import { openPayU } from "./lib/payu";
+import NoticeFee from "./NoticeFee";
+import { useClientUpdates } from "./lib/notifications";
+import DeliveryPanel from "./components/platform/DeliveryPanel";
+import ProfessionalNotice from "./components/platform/ProfessionalNotice";
+import HandoffPanel from "./components/platform/HandoffPanel";
+import VettingPanel from "./components/platform/VettingPanel";
+const AiWorkspace = lazy(() => import("./components/platform/AiWorkspace"));
 import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
@@ -9,10 +17,14 @@ import { AuthorityPanel } from "./Authority";
 import { fetchData, FileUpload } from "./helper/ApiCall";
 import "react-quill/dist/quill.snow.css";
 const Editor = lazy(() => import("react-quill"));
-const dates = (v) => (v ? new Date(v).toLocaleString("en-IN") : "Not recorded");
+const dates = (v) =>
+  v
+    ? new Date(v).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) + " IST"
+    : "Not recorded";
 function FileLink({ file, children }) {
   return file ? (
     <a
+      className="font-medium text-primary underline underline-offset-4"
       href={"/uploads/" + encodeURIComponent(file)}
       target="_blank"
       rel="noreferrer"
@@ -49,17 +61,15 @@ export default function MatterPage() {
     [notes, setNotes] = useState({}),
     [corrections, setCorrections] = useState({}),
     [signed, setSigned] = useState(null),
-    [delivery, setDelivery] = useState({
-      courier: "",
-      trackingId: "",
-      dispatchDate: "",
-      deliveryStatus: "In Transit",
-    }),
-    [proof, setProof] = useState(null),
     [editFacts, setEditFacts] = useState(false),
     [facts, setFacts] = useState({ subject: "", caseSummary: "" }),
     [loadingMore, setLoadingMore] = useState(false),
     [reconciliations, setReconciliations] = useState({});
+  const updates = useClientUpdates(role === "client");
+  const latestClientUpdate = updates.items.find(
+    (item) => item.matterId === id,
+  )?._id;
+  const handledUpdate = useRef(null);
   const title = useRef(null),
     docInputs = useRef({}),
     mounted = useRef(true);
@@ -83,16 +93,6 @@ export default function MatterPage() {
       subject: result.notice.subject,
       caseSummary: result.notice.caseSummary || "",
     });
-    setDelivery({
-      courier: result.notice.courier || "",
-      trackingId: result.notice.trackingId || "",
-      dispatchDate: result.notice.dispatchDate || "",
-      deliveryStatus:
-        result.notice.deliveryStatus &&
-        result.notice.deliveryStatus !== "Not dispatched"
-          ? result.notice.deliveryStatus
-          : "In Transit",
-    });
     return result;
   }
   useEffect(() => {
@@ -102,6 +102,7 @@ export default function MatterPage() {
     setEditing(false);
     setEditFacts(false);
     setVersion(null);
+    setSigned(null);
     load()
       .then(() => title.current?.focus())
       .catch((e) => setError(e.message));
@@ -113,6 +114,20 @@ export default function MatterPage() {
       mounted.current = false;
     };
   }, [id, role]);
+  useEffect(() => {
+    if (
+      role !== "client" ||
+      !data ||
+      !latestClientUpdate ||
+      handledUpdate.current === latestClientUpdate ||
+      busy ||
+      editing ||
+      editFacts
+    )
+      return;
+    handledUpdate.current = latestClientUpdate;
+    load().catch((e) => setError(e.message));
+  }, [latestClientUpdate, busy, editing, editFacts, !!data, id, role]);
   useEffect(() => {
     if (version) document.getElementById("version-preview")?.focus();
   }, [version]);
@@ -196,19 +211,7 @@ export default function MatterPage() {
       const d = await api("/api/payu/initiate", "POST", {
         noticeId: data.notice.noticeId,
       });
-      const form = document.createElement("form");
-      form.method = "POST";
-      form.action = d.payuUrl;
-      for (const [name, value] of Object.entries(d)) {
-        if (name === "payuUrl") continue;
-        const input = document.createElement("input");
-        input.type = "hidden";
-        input.name = name;
-        input.value = String(value);
-        form.appendChild(input);
-      }
-      document.body.appendChild(form);
-      form.submit();
+      openPayU(d);
     } catch (e) {
       setError(e.message);
       setBusy(false);
@@ -254,9 +257,10 @@ export default function MatterPage() {
   const n = data?.notice,
     isClient = role === "client",
     isReviewer = ["admin", "lawyer"].includes(role),
-    reviewed = ["approved", "verified"].includes(
-      String(n?.status).toLowerCase(),
-    ),
+    reviewed =
+      data?.workflow?.step === 4 &&
+      !!n?.professionalReview &&
+      ["approved", "verified"].includes(String(n?.status).toLowerCase()),
     frozen = !!n?.signedFile;
   return (
     <Layout
@@ -307,17 +311,42 @@ export default function MatterPage() {
             id="matter-main"
             tabIndex={-1}
           >
-            <p className="eyebrow">ONE MATTER · ONE RECORD</p>
+            <ol className="nx-progress" aria-label="Matter progress">
+              {[
+                "Authority",
+                "Payment",
+                "Assignment",
+                "Review",
+                "Signature",
+                "Dispatch",
+                "Delivery",
+                "Delivered",
+              ].map((stage, i) => (
+                <li
+                  key={stage}
+                  aria-current={data.workflow.step === i ? "step" : undefined}
+                  className={data.workflow.step > i ? "done" : ""}
+                >
+                  <span>{data.workflow.step > i ? "✓" : i + 1}</span>
+                  {stage}
+                </li>
+              ))}
+            </ol>
             <h2>{n.subject}</h2>
             <p>
               <strong>{data.workflow.label}</strong> ·{" "}
               {data.workflow.owner
                 ? "Next action: " +
-                  (data.workflow.owner === "lawyer"
-                    ? "advocate"
-                    : data.workflow.owner)
+                  ({
+                    lawyer: "assigned advocate",
+                    admin: "administration",
+                    client: "client",
+                  }[data.workflow.owner] || data.workflow.owner)
                 : "Complete"}
             </p>
+            <a className="nx-next" href="#next-action">
+              {data.workflow.nextAction || "View next step"} →
+            </a>
             <dl className="matter-summary">
               <dt>Client</dt>
               <dd>{data.client?.name || "Client"}</dd>
@@ -336,6 +365,8 @@ export default function MatterPage() {
             </dl>
             <nav className="matter-nav" aria-label="Matter sections">
               {[
+                ["next-action", "Next steps"],
+                ["professional-review", "Mandatory advocate review"],
                 ["facts", "Facts"],
                 ["authority", "Authority"],
                 ["documents", "Documents"],
@@ -350,6 +381,15 @@ export default function MatterPage() {
               ))}
             </nav>
           </section>
+          <ProfessionalNotice />
+          <HandoffPanel
+            key={id}
+            matterId={id}
+            workflow={data.workflow}
+            role={role}
+            updatedAt={n.updatedAt}
+            onUpdated={load}
+          />
           <section
             className="form-panel matter-section"
             id="facts"
@@ -632,6 +672,41 @@ export default function MatterPage() {
               </article>
             ))}
           </section>
+          <Suspense
+            fallback={<p role="status">Loading document intelligence tools…</p>}
+          >
+            <AiWorkspace
+              key={id}
+              matterId={id}
+              role={role}
+              revision={n.draftRevision || 0}
+              paymentStatus={n.paymentStatus}
+              signedFile={n.signedFile}
+              files={[
+                n.supportingDocument,
+                ...(n.supportingDocuments || []),
+                ...data.documents.flatMap((d) => [
+                  d.fileName,
+                  ...(d.responseFiles || []),
+                ]),
+              ].filter(Boolean)}
+              caseSummary={n.caseSummary}
+              hasDraft={!!n.generatedNotice?.trim()}
+              editingDraft={editing || editFacts}
+              onApplied={load}
+              onAdoptFacts={
+                isClient && n.paymentStatus !== "Paid" && !n.lawyerId
+                  ? (text) => {
+                      setFacts({ subject: n.subject, caseSummary: text });
+                      setEditFacts(true);
+                      document
+                        .getElementById("facts")
+                        ?.scrollIntoView({ block: "start" });
+                    }
+                  : undefined
+              }
+            />
+          </Suspense>
           <section
             className="form-panel matter-section"
             id="assignment"
@@ -642,7 +717,7 @@ export default function MatterPage() {
               {n.lawyerName ||
                 "The administrator will assign an approved advocate."}
             </p>
-            {role === "admin" && !frozen && (
+            {role === "admin" && !frozen && n.paymentStatus === "Paid" && (
               <form
                 className="matter-form"
                 onSubmit={(e) => {
@@ -807,43 +882,16 @@ export default function MatterPage() {
                 )}
               </>
             )}
-            {isReviewer && !frozen && n.paymentStatus === "Paid" && (
-              <div className="review-controls">
-                <p>
-                  Record professional review only after checking the draft and
-                  supporting records.
-                </p>
-                {pendingDocuments && (
-                  <p>
-                    <a href="#documents">
-                      Resolve and review all document responses
-                    </a>{" "}
-                    before recording approval.
-                  </p>
-                )}
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  disabled={busy || editing || reviewed || pendingDocuments}
-                  onClick={() =>
-                    act(
-                      () =>
-                        api(
-                          "/api/client-portal/notices/" + id + "/status",
-                          "POST",
-                          {
-                            status: "approved",
-                            revision: n.draftRevision || 0,
-                          },
-                        ),
-                      "Professional review approval recorded.",
-                    )
-                  }
-                >
-                  Record review approval
-                </button>
-              </div>
-            )}
+            <VettingPanel
+              key={id}
+              matterId={id}
+              role={role}
+              revision={n.draftRevision || 0}
+              paid={n.paymentStatus === "Paid"}
+              frozen={frozen}
+              updatedAt={n.updatedAt}
+              onUpdated={load}
+            />
             <h3>Saved draft versions</h3>
             {!versions.length && (
               <p>
@@ -929,18 +977,35 @@ export default function MatterPage() {
             </p>
             {isClient && n.paymentStatus !== "Paid" && (
               <>
+                {n.batchId && (
+                  <p className="nx-feedback">
+                    <Link to={"/client-batches?batch=" + n.batchId}>
+                      Review and pay this batch together →
+                    </Link>
+                  </p>
+                )}
+                <NoticeFee />
                 <p>
                   Authority approval and configured pricing are required before
                   the gateway can open. No payment is taken when you submit a
-                  notice request.
+                  notice request. If online payment is unavailable, contact the
+                  administrator for a reconciled payment option.
                 </p>
                 <button
                   type="button"
                   className="btn btn-primary"
-                  disabled={busy}
+                  disabled={
+                    busy ||
+                    !data.capabilities?.paymentGateway ||
+                    data.payments.some(
+                      (p) => p.batchId && p.status === "Pending",
+                    )
+                  }
                   onClick={pay}
                 >
-                  Continue to configured payment gateway
+                  {data.capabilities?.paymentGateway
+                    ? "Continue to payment gateway"
+                    : "Online payments unavailable"}
                 </button>
               </>
             )}
@@ -952,7 +1017,7 @@ export default function MatterPage() {
                   <li key={p._id}>
                     {p.status}
                     {p.amount != null ? " · ₹" + p.amount : ""}
-                    {p.txnId ? " · " + p.txnId : ""} ·{" "}
+                    {p.txnId ? " · " + (p.gatewayTxnId || p.txnId) : ""} ·{" "}
                     {dates(p.updatedAt || p.createdAt)}
                   </li>
                 ))}
@@ -1047,6 +1112,7 @@ export default function MatterPage() {
                   <label htmlFor="signed-pdf">Final signed PDF</label>
                   <input
                     id="signed-pdf"
+                    key={id}
                     type="file"
                     accept=".pdf"
                     required
@@ -1061,90 +1127,59 @@ export default function MatterPage() {
                   </button>
                 </form>
               )}
-            <dl className="matter-summary">
-              <dt>Courier</dt>
-              <dd>{n.courier || "Not recorded"}</dd>
-              <dt>Tracking reference</dt>
-              <dd>{n.trackingId || "Not dispatched"}</dd>
-              <dt>Dispatch date</dt>
-              <dd>{n.dispatchDate || "Not recorded"}</dd>
-              <dt>Delivery status</dt>
-              <dd>{n.deliveryStatus || "Not dispatched"}</dd>
-            </dl>
-            {n.proofOfDelivery && (
-              <FileLink file={n.proofOfDelivery}>
-                View proof of delivery
-              </FileLink>
-            )}
-            {role === "admin" && frozen && (
-              <form
-                className="matter-form"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  act(async () => {
-                    const body = { ...delivery };
-                    if (proof) {
-                      const u = await FileUpload(proof);
-                      if (!u.success) throw Error(u.message);
-                      body.proofOfDelivery = u.fileName;
-                    }
-                    await api(
-                      "/api/client-portal/notices/" + id + "/delivery",
-                      "POST",
-                      body,
-                    );
-                  }, "Delivery record saved.");
-                }}
-              >
-                {[
-                  ["courier", "Courier", "text"],
-                  ["trackingId", "Tracking reference", "text"],
-                  ["dispatchDate", "Dispatch date", "date"],
-                ].map(([k, l, t]) => (
-                  <label key={k} htmlFor={"delivery-" + k}>
-                    {l}
-                    <input
-                      type={t}
-                      id={"delivery-" + k}
-                      value={delivery[k]}
-                      required
-                      onChange={(e) =>
-                        setDelivery((p) => ({ ...p, [k]: e.target.value }))
-                      }
-                    />
-                  </label>
-                ))}
-                <label htmlFor="delivery-status">
-                  Delivery status
-                  <select
-                    id="delivery-status"
-                    value={delivery.deliveryStatus}
-                    onChange={(e) =>
-                      setDelivery((p) => ({
-                        ...p,
-                        deliveryStatus: e.target.value,
-                      }))
-                    }
-                  >
-                    <option>In Transit</option>
-                    <option>Delivered</option>
-                    <option>Returned</option>
-                  </select>
-                </label>
-                <label htmlFor="delivery-proof">
-                  Proof of delivery (optional)
-                  <input
-                    id="delivery-proof"
-                    type="file"
-                    accept=".pdf,.png,.jpg,.jpeg"
-                    onChange={(e) => setProof(e.target.files[0])}
-                  />
-                </label>
-                <button disabled={busy} className="btn btn-primary">
-                  Save delivery record
-                </button>
-              </form>
-            )}
+            {role === "lawyer" &&
+              frozen &&
+              n.professionalReview?.serviceRoute?.email && (
+                <details className="nx-feedback">
+                  <summary>Send signed PDF by approved email route</summary>
+                  <p>
+                    Check the timeline for prior dispatch. This will email the
+                    signed file to{" "}
+                    {n.professionalReview.serviceRoute.mode ===
+                    "through_counsel"
+                      ? "counsel"
+                      : "the recipient"}{" "}
+                    at {n.professionalReview.serviceRoute.email}.
+                  </p>
+                  {data.capabilities?.emailDelivery ? (
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      disabled={busy}
+                      onClick={() => {
+                        if (
+                          window.confirm(
+                            "Send this signed PDF to " +
+                              n.professionalReview.serviceRoute.email +
+                              " now?",
+                          )
+                        )
+                          act(
+                            () =>
+                              api(
+                                "/api/client-portal/notices/" +
+                                  id +
+                                  "/send-email",
+                                "POST",
+                                { lawyerId: n.lawyerId },
+                              ),
+                            "Signed notice sent via the approved email route.",
+                          );
+                      }}
+                    >
+                      Send signed PDF
+                    </button>
+                  ) : (
+                    <p>Email delivery is unavailable.</p>
+                  )}
+                </details>
+              )}
+            <DeliveryPanel
+              key={id}
+              notice={n}
+              canUpdate={["admin", "lawyer"].includes(role)}
+              onUpdated={load}
+            />
           </section>
           <section
             className="form-panel matter-section"
@@ -1164,6 +1199,15 @@ export default function MatterPage() {
                   <p>
                     {event.actorRole} · {dates(event.createdAt)}
                   </p>
+                  {(event.attachments || []).map((file) => (
+                    <p key={file._id || file.fileName}>
+                      <FileLink file={file.fileName}>
+                        {file.kind === "courierReceipt"
+                          ? "Courier receipt"
+                          : "Proof of delivery"}
+                      </FileLink>
+                    </p>
+                  ))}
                   {event.detail && (
                     <p className="preserve-lines">{event.detail}</p>
                   )}

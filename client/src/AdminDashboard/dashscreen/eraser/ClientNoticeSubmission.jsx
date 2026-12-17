@@ -428,16 +428,16 @@ const ClientNoticeSubmission = () => {
       <article className="form-panel">
         <p className="eyebrow">NOTICE REQUEST</p><h3>{editingId ? "Edit your request" : "Tell us about your matter"}</h3><p>Choose a category, select the recipient and explain what happened. Include dates, amounts and the resolution you seek. Attach supporting records so your reviewer can understand the matter.</p><p>Need to add the recipient first? <Link className="text-link" to="/client-defaulters-create">Add a recipient →</Link></p>
         <form className="crud-form" onSubmit={handleSubmit}>
-          <label>Notice Subject</label>
-          <input
+          <label htmlFor="field-notice-subject">Notice Subject</label>
+          <input id="field-notice-subject"
             type="text"
             placeholder="Ex: Property dispute notice"
             value={formData.subject}
             onChange={(e) => handleChange("subject", e.target.value)}
           />
 
-          <label>Notice Category</label>
-          <select value={formData.category} onChange={(e) => handleChange("category", e.target.value)}>
+          <label htmlFor="field-notice-category">Notice Category</label>
+          <select id="field-notice-category" value={formData.category} onChange={(e) => handleChange("category", e.target.value)}>
             <option value="Property">Property</option>
             <option value="Employment">Employment</option>
             <option value="Financial">Financial</option>
@@ -445,8 +445,8 @@ const ClientNoticeSubmission = () => {
             <option value="Tenant">Tenant</option>
           </select>
 
-          <label>Defaulter</label>
-          <select value={formData.defaulterId} onChange={(e) => handleChange("defaulterId", e.target.value)}>
+          <label htmlFor="field-defaulter">Defaulter</label>
+          <select id="field-defaulter" value={formData.defaulterId} onChange={(e) => handleChange("defaulterId", e.target.value)}>
             <option value="">Select Defaulter</option>
             {defaulters.map((item) => (
               <option key={item._id} value={item._id}>
@@ -455,22 +455,22 @@ const ClientNoticeSubmission = () => {
             ))}
           </select>
 
-          <label>Recipient Details</label>
-          <textarea
+          <label htmlFor="field-recipient-details">Recipient Details</label>
+          <textarea id="field-recipient-details"
             placeholder="Recipient name, address, and details"
             value={formData.recipientDetails}
             onChange={(e) => handleChange("recipientDetails", e.target.value)}
           />
 
-          <label>Case Summary</label>
-          <textarea
+          <label htmlFor="field-case-summary">Case Summary</label>
+          <textarea id="field-case-summary"
             placeholder="Describe the issue in detail"
             value={formData.caseSummary}
             onChange={(e) => handleChange("caseSummary", e.target.value)}
           />
 
-          <label>Supporting Document File Name</label>
-          <input
+          <label htmlFor="field-supporting-document-file-name">Supporting Document File Name</label>
+          <input id="field-supporting-document-file-name"
             type="file"
             accept=".pdf"
             onChange={handleSupportingDocumentUpload}
@@ -511,7 +511,7 @@ const ClientNoticeSubmission = () => {
       </article>
 
       <article className="table-panel">
-        <div className="table-scroll">
+        <div tabIndex={0} role="region" aria-label="Scrollable records" className="table-scroll">
           <table className="crud-table">
             <thead>
               <tr>

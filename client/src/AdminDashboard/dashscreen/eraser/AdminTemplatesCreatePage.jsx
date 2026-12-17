@@ -28,6 +28,19 @@ const AdminTemplatesCreatePage = () => {
   }, [location.search]);
   const isEditMode = Boolean(editId);
 
+  useEffect(() => {
+    const editor = quillRef.current?.getEditor();
+    if (!editor) return;
+    editor.root.setAttribute("role","textbox");
+    editor.root.setAttribute("aria-label","Template body");
+    editor.root.setAttribute("aria-multiline","true");
+    editor.root.closest(".quill")?.querySelectorAll("button,select,.ql-picker-label,.ql-picker-item,input").forEach(control=>{
+      const format=control.closest(".ql-picker")||control;
+      const command=[...format.classList].find(c=>c.startsWith("ql-") && c!=="ql-picker");
+      const label=control.tagName==="INPUT"?"Link address":((command?.slice(3)||"Format")+" "+(control.value||control.dataset.value||"")).trim();
+      control.setAttribute("aria-label",label);
+    });
+  },[]);
   const quillModules = useMemo(
     () => ({
       toolbar: {
@@ -151,24 +164,24 @@ const AdminTemplatesCreatePage = () => {
   };
 
   return (
-    <AdminPortalLayout activeKey="templates" title={isEditMode ? "Edit Template" : "Create Template"} subtitle="Create legal notice templates for AI draft module." actions={<><Link className="btn btn-light" to="/admin-templates">Templates Display</Link><Link className="btn btn-light" to="/admin-dashboard">Dashboard</Link></>}>
+    <AdminPortalLayout activeKey="templates" title={isEditMode ? "Edit Template" : "Create Template"} subtitle="Use placeholders for personal data. The assigned advocate reviews every completed draft." actions={<><Link className="btn btn-light" to="/admin-templates">Notice templates</Link><Link className="btn btn-light" to="/admin-dashboard">Dashboard</Link></>}>
       <article className="form-panel">
         <h3>{isEditMode ? "Template Edit Form" : "Template Create Form"}</h3>
         <form className="crud-form" onSubmit={handleSubmit}>
           {/* <label>Template ID</label>
           <input type="text" value={formData.template_id || "Will be generated automatically"} disabled /> */}
 
-          <label>Template Name</label>
-          <input type="text" placeholder="Employment Recovery Notice" value={formData.name} onChange={(e) => handleChange("name", e.target.value)} />
+          <label htmlFor="field-template-name">Template Name</label>
+          <input id="field-template-name" type="text" placeholder="Employment Recovery Notice" value={formData.name} onChange={(e) => handleChange("name", e.target.value)} />
 
-          <label>Category</label>
-          <input type="text" placeholder="Employment" value={formData.category} onChange={(e) => handleChange("category", e.target.value)} />
+          <label htmlFor="field-category">Category</label>
+          <input id="field-category" type="text" placeholder="Employment" value={formData.category} onChange={(e) => handleChange("category", e.target.value)} />
 
-          <label>Version</label>
-          <input type="text" placeholder="v1.0" value={formData.version} onChange={(e) => handleChange("version", e.target.value)} />
+          <label htmlFor="field-version">Version</label>
+          <input id="field-version" type="text" placeholder="v1.0" value={formData.version} onChange={(e) => handleChange("version", e.target.value)} />
 
-          <label>Status</label>
-          <select value={formData.status} onChange={(e) => handleChange("status", e.target.value)}>
+          <label htmlFor="field-status">Status</label>
+          <select id="field-status" value={formData.status} onChange={(e) => handleChange("status", e.target.value)}>
             <option value="active">Active</option>
             <option value="inactive">Inactive</option>
           </select>
