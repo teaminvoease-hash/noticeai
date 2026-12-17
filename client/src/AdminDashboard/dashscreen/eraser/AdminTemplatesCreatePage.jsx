@@ -164,7 +164,7 @@ const AdminTemplatesCreatePage = () => {
   };
 
   return (
-    <AdminPortalLayout activeKey="templates" title={isEditMode ? "Edit Template" : "Create Template"} subtitle="Create legal notice templates for AI draft module." actions={<><Link className="btn btn-light" to="/admin-templates">Templates Display</Link><Link className="btn btn-light" to="/admin-dashboard">Dashboard</Link></>}>
+    <AdminPortalLayout activeKey="templates" title={isEditMode ? "Edit Template" : "Create Template"} subtitle="Use placeholders for personal data. The assigned advocate reviews every completed draft." actions={<><Link className="btn btn-light" to="/admin-templates">Notice templates</Link><Link className="btn btn-light" to="/admin-dashboard">Dashboard</Link></>}>
       <article className="form-panel">
         <h3>{isEditMode ? "Template Edit Form" : "Template Create Form"}</h3>
         <form className="crud-form" onSubmit={handleSubmit}>

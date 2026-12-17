@@ -11,7 +11,6 @@ const AdminPaymentsCreatePage = () => {
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [clients, setClients] = useState([]);
-  const [globalPaymentId, setGlobalPaymentId] = useState("");
   const [formData, setFormData] = useState({
     paymentScope: "per_client",
     clientId: "",
@@ -31,32 +30,20 @@ const AdminPaymentsCreatePage = () => {
   const isEditMode = Boolean(editId);
 
   useEffect(() => {
-    const loadReferenceData = async () => {
-      try {
-        const [paymentResult, clientResult] = await Promise.all([
-          fetchData(END_POINT.GetAdminPayment, METHODS.GET),
-          fetchData(END_POINT.GetClient, METHODS.GET),
-        ]);
-
-        const paymentList = paymentResult?.success
-          ? paymentResult.data || []
-          : [];
-        const existingGlobalPayment = paymentList.find((item) => {
-          const scope = String(
-            item.paymentScope || (item.clientId ? "per_client" : "global"),
-          ).toLowerCase();
-          return scope === "global";
-        });
-
-        setGlobalPaymentId(existingGlobalPayment?._id || "");
-        setClients(clientResult?.success ? clientResult.data || [] : []);
-      } catch (error) {
-        setGlobalPaymentId("");
-        setClients([]);
-      }
-    };
-    loadReferenceData();
-  }, []);
+    if (isEditMode) return;
+    fetchData(END_POINT.GetClient, METHODS.GET)
+      .then((r) => {
+        if (!r?.success) throw Error();
+        setClients(r.data || []);
+      })
+      .catch(() =>
+        Swal.fire({
+          title: "Unable to load clients",
+          text: "Refresh the page before setting a fee.",
+          icon: "error",
+        }),
+      );
+  }, [isEditMode]);
 
   useEffect(() => {
     if (!isEditMode) return;
@@ -163,12 +150,7 @@ const AdminPaymentsCreatePage = () => {
         notes: formData.notes,
       };
 
-      const targetId = isEditMode
-        ? editId
-        : formData.paymentScope === "global" && globalPaymentId
-          ? globalPaymentId
-          : "";
-
+      const targetId = isEditMode ? editId : "";
       const result = targetId
         ? await fetchData(
             `${END_POINT.UpdateAdminPayment}${targetId}`,
@@ -177,22 +159,14 @@ const AdminPaymentsCreatePage = () => {
           )
         : await fetchData(END_POINT.CreateAdminPayment, METHODS.POST, payload);
 
-      const isUpdatingExistingGlobal =
-        !isEditMode &&
-        formData.paymentScope === "global" &&
-        Boolean(globalPaymentId);
-      const successTitle =
-        isEditMode || isUpdatingExistingGlobal
-          ? "Payment Updated"
-          : "Payment Created";
+      const successTitle = isEditMode
+        ? "Notice fee updated"
+        : "Notice fee saved";
       const successText =
-        isEditMode || isUpdatingExistingGlobal
-          ? "Payment updated successfully"
-          : "Payment created successfully";
-      const failureTitle =
-        isEditMode || isUpdatingExistingGlobal
-          ? "Update Failed"
-          : "Create Failed";
+        formData.status === "verified"
+          ? "This fee applies to new checkouts. Existing payment records stay unchanged."
+          : "Only verified fees apply at checkout.";
+      const failureTitle = "Unable to save fee";
 
       if (result?.success) {
         Swal.fire({
@@ -205,7 +179,7 @@ const AdminPaymentsCreatePage = () => {
       } else {
         Swal.fire({
           title: failureTitle,
-          text: result?.message || "Could not save payment",
+          text: result?.message || "Could not save fee",
           icon: "error",
           confirmButtonColor: "#175c8f",
         });
@@ -225,12 +199,12 @@ const AdminPaymentsCreatePage = () => {
   return (
     <AdminPortalLayout
       activeKey="payments"
-      title={isEditMode ? "Edit Payment" : "Set notice fee"}
+      title={isEditMode ? "Edit notice fee" : "Set notice fee"}
       subtitle="Select a client or change the default for all clients. Verified fees apply to new checkouts. The latest verified client fee overrides the global fee."
       actions={
         <>
           <Link className="btn btn-light" to="/admin-payments">
-            Payments Display
+            All fees
           </Link>
           <Link className="btn btn-light" to="/admin-dashboard">
             Dashboard

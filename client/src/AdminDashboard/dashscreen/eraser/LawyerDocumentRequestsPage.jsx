@@ -203,7 +203,7 @@ const LawyerDocumentRequestsPage = () => {
       subtitle="Create a client document request from a notice assigned to your login."
       actions={
         <>
-          <Link className="btn btn-light" to="/lawyer-document-requests-display">Requests Display</Link>
+          <Link className="btn btn-light" to="/lawyer-document-requests-display">Document responses</Link>
           <Link className="btn btn-light" to="/lawyer-dashboard">Dashboard</Link>
         </>
       }

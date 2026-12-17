@@ -179,7 +179,7 @@ export default function NoticeBatches() {
             : !data.length
               ? "Import recipients and submit your first batch to start tracking."
               : shown.length +
-                " notices · ₹" +
+                (shown.length === 1 ? " notice · ₹" : " notices · ₹") +
                 (
                   shown.reduce(
                     (sum, n) => sum + Math.round(n.batchDue * 100),

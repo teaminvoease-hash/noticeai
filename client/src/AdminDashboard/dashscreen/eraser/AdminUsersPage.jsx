@@ -291,7 +291,7 @@ const AdminUsersPage = () => {
   const selectedNotices = selectedClient ? getClientNotices(selectedClient._id) : [];
 
   return (
-    <AdminPortalLayout activeKey="users" title="Client Display" subtitle="Display all clients, authority letters, and related documents." actions={<><Link className="btn btn-light" to="/admin-users-create">Create Client</Link><Link className="btn btn-light" to="/admin-dashboard">Dashboard</Link></>}>
+    <AdminPortalLayout activeKey="users" title="Clients" subtitle="Check client details and supporting documents. Review authority letters in Workflow operations." actions={<><Link className="btn btn-light" to="/admin-users-create">Create Client</Link><Link className="btn btn-light" to="/admin-dashboard">Dashboard</Link></>}>
       <article className="table-panel admin-users-panel">
         <div className="search-row">
           <input aria-label="Search by client id, name, email, phone, company" type="text" placeholder="Search by client id, name, email, phone, company" value={searchText} onChange={(e) => setSearchText(e.target.value)} />
@@ -349,7 +349,7 @@ const AdminUsersPage = () => {
           </table>
         </div>
       </article>
-      <div className="pagination-wrap"><p className="pagination-meta">Showing {filteredUsers.length} of {users.length}</p><div className="pagination"><span className="page-btn active">1</span></div></div>
+      <div className="pagination-wrap"><p className="pagination-meta">Showing {filteredUsers.length} of {users.length}</p></div>
 
       {selectedClient ? (
         <div className="detail-modal-backdrop">

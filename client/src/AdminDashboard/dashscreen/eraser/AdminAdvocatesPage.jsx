@@ -283,7 +283,7 @@ const AdminAdvocatesPage = () => {
   const selectedWithdrawals = selectedAdvocate ? getWithdrawals(selectedAdvocate) : [];
 
   return (
-    <AdminPortalLayout activeKey="advocates" title="Advocates Display" subtitle="Display advocates, documents, assignments, and withdrawal details." actions={<><Link className="btn btn-light" to="/admin-advocates-create">Create Advocate</Link><Link className="btn btn-light" to="/admin-dashboard">Dashboard</Link></>}>
+    <AdminPortalLayout activeKey="advocates" title="Advocates" subtitle="Display advocates, documents, assignments, and withdrawal details." actions={<><Link className="btn btn-light" to="/admin-advocates-create">Create Advocate</Link><Link className="btn btn-light" to="/admin-dashboard">Dashboard</Link></>}>
       <article className="table-panel admin-users-panel">
         <div className="search-row">
           <input aria-label="Search by id, name, email, enrollment, city" type="text" placeholder="Search by id, name, email, enrollment, city" value={searchText} onChange={(e) => setSearchText(e.target.value)} />
@@ -340,7 +340,7 @@ const AdminAdvocatesPage = () => {
           </table>
         </div>
       </article>
-      <div className="pagination-wrap"><p className="pagination-meta">Showing {filteredAdvocates.length} of {advocates.length}</p><div className="pagination"><span className="page-btn active">1</span></div></div>
+      <div className="pagination-wrap"><p className="pagination-meta">Showing {filteredAdvocates.length} of {advocates.length}</p></div>
 
       {selectedAdvocate ? (
         <div className="detail-modal-backdrop">

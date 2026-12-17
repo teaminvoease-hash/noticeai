@@ -117,7 +117,7 @@ const ClientDefaultersCreatePage = () => {
       const result = await fetchData(url, method, payload);
       if (result?.success) {
         Swal.fire({
-          title: isEditMode ? "Defaulter Updated" : "Defaulter Created",
+          title: isEditMode ? "Recipient updated" : "Recipient added",
           text: result.message || (isEditMode ? "Defaulter updated successfully" : "Defaulter created successfully"),
           icon: "success",
           confirmButtonColor: "#175c8f",
@@ -146,18 +146,18 @@ const ClientDefaultersCreatePage = () => {
   return (
     <ClientPortalLayout
       activeKey="createDefaulter"
-      title={isEditMode ? "Edit Defaulter" : "Add Recipient"}
-      subtitle="Create and update defaulter records for notice and recovery workflows."
-      actions={<><Link className="btn btn-light" to="/client-defaulters">Defaulters Display</Link><Link className="btn btn-light" to="/client-dashboard">Dashboard</Link></>}
+      title={isEditMode ? "Edit recipient" : "Add Recipient"}
+      subtitle="Verify the recipient’s name and address against the invoice before using this record."
+      actions={<><Link className="btn btn-light" to="/client-defaulters">Recipients</Link><Link className="btn btn-light" to="/client-dashboard">Dashboard</Link></>}
     >
       <article className="form-panel">
-        <h3>{isEditMode ? "Defaulter Edit Form" : "Defaulter Create Form"}</h3>
+        <h3>{isEditMode ? "Recipient details" : "Recipient details"}</h3>
         <form className="crud-form" onSubmit={handleSubmit}>
-          <label htmlFor="field-defaulter-id">Defaulter ID</label>
+          <label htmlFor="field-defaulter-id">Recipient ID</label>
           <input id="field-defaulter-id" type="text" value={formData.defaulterId || "Will be generated automatically"} disabled />
 
           <label htmlFor="field-name">Name</label>
-          <input id="field-name" type="text" placeholder="Enter defaulter name" value={formData.name} onChange={(e) => handleChange("name", e.target.value)} />
+          <input id="field-name" type="text" placeholder="Enter recipient name" value={formData.name} onChange={(e) => handleChange("name", e.target.value)} />
 
           <label htmlFor="field-email">Email</label>
           <input id="field-email" type="email" placeholder="Enter email" value={formData.email} onChange={(e) => handleChange("email", e.target.value)} />
@@ -182,7 +182,7 @@ const ClientDefaultersCreatePage = () => {
 
           <div className="crud-actions">
             <button type="submit" className="btn btn-primary" disabled={loading || submitting}>
-              {loading ? "Loading..." : submitting ? (isEditMode ? "Updating..." : "Creating...") : (isEditMode ? "Update Defaulter" : "Add Recipient")}
+              {loading ? "Loading..." : submitting ? (isEditMode ? "Updating..." : "Creating...") : (isEditMode ? "Update recipient" : "Add Recipient")}
             </button>
           </div>
         </form>

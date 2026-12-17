@@ -241,7 +241,7 @@ const LawyerWithdrawalRequestsPage = () => {
       </section>
       <div className="pagination-wrap">
         <p className="pagination-meta">Showing {filteredWithdrawals.length} of {withdrawals.length}</p>
-        <div className="pagination"><span className="page-btn active">1</span></div>
+
       </div>
     </LawyerPortalLayout>
   );

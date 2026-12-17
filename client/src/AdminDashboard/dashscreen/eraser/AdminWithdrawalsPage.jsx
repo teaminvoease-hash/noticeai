@@ -120,8 +120,8 @@ const AdminWithdrawalsPage = () => {
   return (
     <AdminPortalLayout
       activeKey="withdrawals"
-      title="Withdrawals Display"
-      subtitle="Display advocate wallet withdrawal requests."
+      title="Withdrawals"
+      subtitle="Check the accounting reference and bank details before recording a decision."
       actions={<Link className="btn btn-light" to="/admin-dashboard">Dashboard</Link>}
     >
       <article className="table-panel">
@@ -205,7 +205,7 @@ const AdminWithdrawalsPage = () => {
       </article>
       <div className="pagination-wrap">
         <p className="pagination-meta">Showing {filteredWithdrawals.length} of {withdrawals.length}</p>
-        <div className="pagination"><span className="page-btn active">1</span></div>
+
       </div>
     </AdminPortalLayout>
   );

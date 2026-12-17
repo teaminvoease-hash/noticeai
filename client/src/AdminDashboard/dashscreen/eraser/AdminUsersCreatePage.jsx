@@ -142,7 +142,7 @@ const AdminUsersCreatePage = () => {
   };
 
   return (
-    <AdminPortalLayout activeKey="users" title={isEditMode ? "Edit Client" : "Create Client"} subtitle={isEditMode ? "Edit client record from this page." : "Create new client records from this page."} actions={<><Link className="btn btn-light" to="/admin-users">Clients Display</Link><Link className="btn btn-light" to="/admin-dashboard">Dashboard</Link></>}>
+    <AdminPortalLayout activeKey="users" title={isEditMode ? "Edit Client" : "Create Client"} subtitle={isEditMode ? "Edit client record from this page." : "Create new client records from this page."} actions={<><Link className="btn btn-light" to="/admin-users">Clients</Link><Link className="btn btn-light" to="/admin-dashboard">Dashboard</Link></>}>
       <article className="form-panel">
         <h3>{isEditMode ? "Client Edit Form" : "Client Create Form"}</h3>
         <form className="crud-form" onSubmit={handleSubmit}>

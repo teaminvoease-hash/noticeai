@@ -347,9 +347,23 @@ export function Operations() {
             .includes(ledgerSearch.trim().toLowerCase()),
         )}
         columns={[
-          ["txnId", "Transaction", (r) => r.gatewayTxnId || r.txnId],
+          [
+            "txnId",
+            "Transaction",
+            (r) =>
+              r.gatewayTxnId ? (
+                <button
+                  className="nx-next"
+                  onClick={() => setLedgerSearch(r.gatewayTxnId)}
+                >
+                  {r.gatewayTxnId}
+                </button>
+              ) : (
+                r.txnId
+              ),
+          ],
           ["noticeId", "Notice"],
-          ["amount", "Amount"],
+          ["amount", "Fee (₹)"],
           ["status", "Status"],
           ["method", "Method"],
         ]}

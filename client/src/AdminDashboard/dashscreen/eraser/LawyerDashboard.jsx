@@ -182,7 +182,7 @@ Open Assigned Case</Link>}
                 <div className="action-grid">
                   <Link to="/lawyer-assigned-notices" className="action-btn">Open Assigned Cases</Link>
                   <Link to="/lawyer-document-requests" className="action-btn">Request Document</Link>
-                  
+
                 </div>
               </article>
             </section>

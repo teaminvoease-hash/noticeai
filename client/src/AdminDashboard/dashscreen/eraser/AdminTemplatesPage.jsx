@@ -47,7 +47,7 @@ const AdminTemplatesPage = () => {
   }, [templates, searchText, categoryFilter, statusFilter]);
 
   return (
-    <AdminPortalLayout activeKey="templates" title="Templates Display" subtitle="Display legal notice templates used for AI-based draft generation." actions={<><Link className="btn btn-light" to="/admin-templates-create">Create Template</Link><Link className="btn btn-light" to="/admin-dashboard">Dashboard</Link></>}>
+    <AdminPortalLayout activeKey="templates" title="Notice templates" subtitle="Display legal notice templates used for AI-based draft generation." actions={<><Link className="btn btn-light" to="/admin-templates-create">Create Template</Link><Link className="btn btn-light" to="/admin-dashboard">Dashboard</Link></>}>
       <article className="table-panel">
         <div className="search-row">
           <input aria-label="Search by template, category, version" type="text" placeholder="Search by template, category, version" value={searchText} onChange={(e) => setSearchText(e.target.value)} />
@@ -79,7 +79,7 @@ const AdminTemplatesPage = () => {
           </table>
         </div>
       </article>
-      <div className="pagination-wrap"><p className="pagination-meta">Showing {filteredTemplates.length} of {templates.length}</p><div className="pagination"><span className="page-btn active">1</span></div></div>
+      <div className="pagination-wrap"><p className="pagination-meta">Showing {filteredTemplates.length} of {templates.length}</p></div>
     </AdminPortalLayout>
   );
 };

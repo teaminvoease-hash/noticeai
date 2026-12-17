@@ -174,8 +174,8 @@ const LawyerDocumentRequestsDisplayPage = () => {
   return (
     <LawyerPortalLayout
       activeKey="requests-display"
-      title="Requests Display"
-      subtitle="Display, filter, and edit your client document requests."
+      title="Document responses"
+      subtitle="Review uploads in the corresponding matter and request corrections if needed."
       actions={
         <>
           <Link className="btn btn-light" to="/lawyer-document-requests">Create Request</Link>

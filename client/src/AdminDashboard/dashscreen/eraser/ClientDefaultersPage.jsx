@@ -122,7 +122,7 @@ const ClientDefaultersPage = () => {
       </article>
       <div className="pagination-wrap">
         <p className="pagination-meta">Showing {filteredDefaulters.length} of {defaulters.length}</p>
-        <div className="pagination"><span className="page-btn active">1</span></div>
+
       </div>
     </ClientPortalLayout>
   );

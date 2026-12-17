@@ -208,7 +208,7 @@ const ClientDocuments = () => {
 
       <div className="pagination-wrap">
         <p className="pagination-meta">Showing {lawyerRequests.length} of {lawyerRequests.length}</p>
-        <div className="pagination"><span className="page-btn active">1</span></div>
+
       </div>
 
       {uploadRequest ? (

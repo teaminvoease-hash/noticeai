@@ -185,7 +185,7 @@ const AdminAdvocatesCreatePage = () => {
   };
 
   return (
-    <AdminPortalLayout activeKey="advocates" title={isEditMode ? "Edit Advocate" : "Create Advocate"} subtitle="Create/edit advocate records and manage status." actions={<><Link className="btn btn-light" to="/admin-advocates">Advocates Display</Link><Link className="btn btn-light" to="/admin-dashboard">Dashboard</Link></>}>
+    <AdminPortalLayout activeKey="advocates" title={isEditMode ? "Edit Advocate" : "Create Advocate"} subtitle="Save the account, then record practising status under Credential checks." actions={<><Link className="btn btn-light" to="/admin-advocates">Advocates</Link><Link className="btn btn-light" to="/admin-dashboard">Dashboard</Link></>}>
       <article className="form-panel">
         <h3>{isEditMode ? "Advocate Edit Form" : "Advocate Create Form"}</h3>
         <form className="crud-form" onSubmit={handleSubmit}>
