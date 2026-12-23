@@ -257,6 +257,20 @@ export function Operations() {
   const lawyers = useData("/api/get-lawyer"),
     payments = useData("/api/payment-ledger");
   const [message, setMessage] = useState("");
+  const [checkingPayU, setCheckingPayU] = useState(false);
+  async function reconcilePayU(e) {
+    e.preventDefault();
+    const id = new FormData(e.currentTarget).get("id");
+    if (!id || checkingPayU) return;
+    setCheckingPayU(true);
+    setMessage("Checking PayU…");
+    try {
+      const r = await fetchData("/api/payu/reconcile/" + encodeURIComponent(id), "POST", {});
+      setMessage(r.message || (r.success ? "Reconciled" : "Verification unavailable"));
+      if (r.success) payments.load();
+    } catch { setMessage("Verification unavailable. Do not retry collection until reconciled."); }
+    finally { setCheckingPayU(false); }
+  }
   async function submit(e, url) {
     e.preventDefault();
     const body = Object.fromEntries(new FormData(e.target));
@@ -366,8 +380,23 @@ export function Operations() {
           ["amount", "Fee (₹)"],
           ["status", "Status"],
           ["method", "Method"],
+          ["gatewayReference", "PayU confirmation"],
         ]}
       />
+      <h3>Verify PayU payments</h3>
+      <form className="form-panel live-form" onSubmit={reconcilePayU}>
+        <p>Recover missed callbacks by checking PayU directly. No new charge is created.</p>
+        <label>
+          Original PayU transaction
+          <select name="id" required disabled={checkingPayU}>
+            <option value="">Choose a pending PayU payment</option>
+            {payments.data?.filter(p => p.method === "PayU" && p.status === "Pending" && (!p.gatewayTxnId || p.gatewayTxnId === p.txnId)).map(p => (
+              <option key={p._id} value={p.txnId}>{p.txnId} — ₹{Number(p.gatewayTotalPaise ? p.gatewayTotalPaise / 100 : p.amount).toFixed(2)}</option>
+            ))}
+          </select>
+        </label>
+        <button className="btn btn-primary" disabled={checkingPayU}>{checkingPayU ? "Checking…" : "Verify with PayU"}</button>
+      </form>
       <h3>External payment reconciliation</h3>
       <form
         className="form-panel live-form"
@@ -397,6 +426,18 @@ export function Operations() {
 }
 export function Integrations() {
   const { data, error } = useData("/api/integrations");
+  const [smtpMessage, setSmtpMessage] = useState("");
+  const [smtpBusy, setSmtpBusy] = useState(false);
+  async function checkSmtp() {
+    if (smtpBusy) return;
+    setSmtpBusy(true);
+    setSmtpMessage("Checking SMTP connection…");
+    try {
+      const r = await fetchData("/api/integrations/smtp/verify", "POST", {});
+      setSmtpMessage(r.message || (r.success ? "SMTP verified" : "SMTP not verified"));
+    } catch { setSmtpMessage("SMTP verification unavailable. No email sent."); }
+    finally { setSmtpBusy(false); }
+  }
   return (
     <AdminLayout
       title="Service configuration"
@@ -411,6 +452,12 @@ export function Integrations() {
           ["status", "Configuration"],
         ]}
       />
+      <section className="form-panel">
+        <h3>SMTP connection test</h3>
+        <p>Verifies connectivity and authentication without sending an email.</p>
+        <button type="button" className="btn btn-primary" onClick={checkSmtp} disabled={smtpBusy}>{smtpBusy ? "Checking…" : "Verify SMTP"}</button>
+        <p role="status">{smtpMessage}</p>
+      </section>
     </AdminLayout>
   );
 }

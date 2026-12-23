@@ -1,9 +1,24 @@
 const{test,before,after}=require('node:test');const assert=require('node:assert/strict');const request=require('supertest');const mongoose=require('mongoose'),bcrypt=require('bcryptjs'),fs=require('fs'),os=require('os'),path=require('path');const{MongoMemoryReplSet}=require('mongodb-memory-server');
 let mongo,app,admin,client,other,lawyer,adminUser,clientUser,lawyerUser,otherLawyerUser;let temp;
+const providerResults=new Map();
+const originalFetch=global.fetch;
+function providerOutcome(d, status='success'){
+  providerResults.set(d.txnid,{txnid:d.txnid,transaction_amount:d.amount,mihpayid:'123456789',status,unmappedstatus:status==='success'?'captured':'failed',udf1:d.udf1,udf2:d.udf2});
+}
+function mockPayUVerification(){
+  global.fetch=async(url,options)=>{
+    if(String(url)!=='https://test.payu.in/merchant/postservice.php?form=2') return originalFetch(url,options);
+    const form=new URLSearchParams(options.body),txn=form.get('var1'),result=providerResults.get(txn);
+    assert.equal(form.get('command'),'verify_payment');
+    assert.equal(form.get('key'),'test-key');
+    return {ok:true,json:async()=>result?{status:1,transaction_details:{[txn]:result}}:{status:0,transaction_details:{}}};
+  };
+}
+
 const standardVetting={jurisdiction: { regions: ['Delhi', 'Haryana'], source: 'QA only - synthetic state references', assessment: 'Synthetic QA assessment of jurisdiction, time limits and service.' },serviceRoute:{mode:'manual_service',basis:'Synthetic QA: advocate-selected non-email service after representation checks.'},checklist:{instructionsAndAuthority:true,conflictsAndIndependence:true,factsAndEvidence:true,lawAndDeadlines:true,correctionsAndUpdates:true,communicationAndService:true,scopeAndFees:true,confidentiality:true},note:'Synthetic advocate review: supplied evidence and instructions checked for this test.',updates:'Synthetic review conclusion: all necessary corrections were checked in this saved version.'};
 async function call(agent,method,url,body){if(method==='post'&&/\/notices\/[^/]+\/status$/.test(url)&&['approved','verified'].includes(body?.status)&&!Object.hasOwn(body,'vetting')){const n=await require('../server/src/access').ClientNotice.findById(url.split('/').at(-2));body={...body,revision:body.revision??n?.draftRevision??0,vetting:standardVetting};}const s=await agent.get('/api/session');return agent[method](url).set('X-CSRF-Token',s.body.csrf).send(body||{})}
-before(async()=>{process.env.SESSION_SECRET='integration-test-secret-with-at-least-32-characters';process.env.APP_ORIGIN='http://localhost:6001';process.env.PAYU_KEY='test-key';process.env.PAYU_SALT='test-salt';temp=fs.mkdtempSync(path.join(os.tmpdir(),'noticeai-'));process.env.DATA_DIR=temp;if(process.env.TEST_MONGODB_URI){process.env.MONGODB_URI=process.env.TEST_MONGODB_URI;}else{mongo=await MongoMemoryReplSet.create({replSet:{count:1},binary:{version:'7.0.24',downloadDir:path.resolve('.cache/mongodb')}});process.env.MONGODB_URI=mongo.getUri("noticeai_integration_test");}require('../server/src/config/isolation').assertTestDatabase(process.env.MONGODB_URI);await mongoose.connect(process.env.MONGODB_URI);await mongoose.connection.dropDatabase();const{createApp}=require('../server/app');app=createApp({sessionStore:new(require('express-session').MemoryStore)()});await Promise.all(Object.values(mongoose.models).map(m=>m.init()));admin=request.agent(app);client=request.agent(app);other=request.agent(app);lawyer=request.agent(app);const{Admin}=require('../server/src/models/admin.model');const{Lawyer}=require('../server/src/models/lawyer.model');const password=await bcrypt.hash('Testing-password-123',10);adminUser=await Admin.create({name:'Administrator',email:'admin@example.test',password});lawyerUser=await Lawyer.create({name:'Assigned Lawyer',email:'lawyer@example.test',password,status:'active'});otherLawyerUser=await Lawyer.create({name:'Other Lawyer',email:'lawyer2@example.test',password,status:'active'});for(const [a,role,email]of[[admin,'admin','admin@example.test'],[lawyer,'lawyer','lawyer@example.test']]){const r=await call(a,'post','/api/auth/'+role+'/login',{email,password:'Testing-password-123'});assert.equal(r.body.success,true)}for(const u of [lawyerUser,otherLawyerUser])assert.equal((await call(admin,'post','/api/advocates/'+u.id+'/credential-review',{status:'verified',barCouncil:'Synthetic QA State Bar Council',enrolmentNumber:'QA-'+u.id,sourceReference:'Synthetic fixture verification, not a real advocate verification.',practisingStatusChecked:true})).status,200);for(const [a,email]of[[client,'client@example.test'],[other,'other@example.test']]){const r=await call(a,'post','/api/auth/client/signup',{name:'Example Client',email,password:'Testing-password-123',phone:'9999999999'});assert.equal(r.body.success,true);if(a===client)clientUser=r.body.data;}});
-after(async()=>{await mongoose.disconnect();if(mongo)await mongo.stop();if(temp)fs.rmSync(temp,{recursive:true,force:true})});
+before(async()=>{process.env.SESSION_SECRET='integration-test-secret-with-at-least-32-characters';process.env.APP_ORIGIN='http://localhost:6001';process.env.PAYU_KEY='test-key';process.env.PAYU_SALT='test-salt';process.env.PAYU_IS_LIVE='false';mockPayUVerification();temp=fs.mkdtempSync(path.join(os.tmpdir(),'noticeai-'));process.env.DATA_DIR=temp;if(process.env.TEST_MONGODB_URI){process.env.MONGODB_URI=process.env.TEST_MONGODB_URI;}else{mongo=await MongoMemoryReplSet.create({replSet:{count:1},binary:{version:'7.0.24',downloadDir:path.resolve('.cache/mongodb')}});process.env.MONGODB_URI=mongo.getUri("noticeai_integration_test");}require('../server/src/config/isolation').assertTestDatabase(process.env.MONGODB_URI);await mongoose.connect(process.env.MONGODB_URI);await mongoose.connection.dropDatabase();const{createApp}=require('../server/app');app=createApp({sessionStore:new(require('express-session').MemoryStore)()});await Promise.all(Object.values(mongoose.models).map(m=>m.init()));admin=request.agent(app);client=request.agent(app);other=request.agent(app);lawyer=request.agent(app);const{Admin}=require('../server/src/models/admin.model');const{Lawyer}=require('../server/src/models/lawyer.model');const password=await bcrypt.hash('Testing-password-123',10);adminUser=await Admin.create({name:'Administrator',email:'admin@example.test',password});lawyerUser=await Lawyer.create({name:'Assigned Lawyer',email:'lawyer@example.test',password,status:'active'});otherLawyerUser=await Lawyer.create({name:'Other Lawyer',email:'lawyer2@example.test',password,status:'active'});for(const [a,role,email]of[[admin,'admin','admin@example.test'],[lawyer,'lawyer','lawyer@example.test']]){const r=await call(a,'post','/api/auth/'+role+'/login',{email,password:'Testing-password-123'});assert.equal(r.body.success,true)}for(const u of [lawyerUser,otherLawyerUser])assert.equal((await call(admin,'post','/api/advocates/'+u.id+'/credential-review',{status:'verified',barCouncil:'Synthetic QA State Bar Council',enrolmentNumber:'QA-'+u.id,sourceReference:'Synthetic fixture verification, not a real advocate verification.',practisingStatusChecked:true})).status,200);for(const [a,email]of[[client,'client@example.test'],[other,'other@example.test']]){const r=await call(a,'post','/api/auth/client/signup',{name:'Example Client',email,password:'Testing-password-123',phone:'9999999999'});assert.equal(r.body.success,true);if(a===client)clientUser=r.body.data;}});
+after(async()=>{global.fetch=originalFetch;await mongoose.disconnect();if(mongo)await mongo.stop();if(temp)fs.rmSync(temp,{recursive:true,force:true})});
 test('server-side auth, session rotation, role guards and CSRF',async()=>{assert.equal((await request(app).get('/api/get-client')).status,401);assert.equal((await client.get('/api/get-client')).status,403);assert.equal((await client.post('/api/logout')).status,403);const session=(await client.get('/api/session')).body;assert.equal(session.user.role,'client');assert.equal(session.user.password,undefined);assert.equal((await call(other,'post','/api/auth/admin/signup',{name:'Intruder',email:'intruder@example.test',password:'Testing-password-123'})).status,403)});
 test('full client intake, payment verification, assignment and document ownership',async()=>{
  const s=await client.get('/api/session');const upload=await client.post('/api/file-upload').set('X-CSRF-Token',s.body.csrf).attach('file',Buffer.from('%PDF-1.7\n%%EOF'),{filename:'authority.pdf',contentType:'application/pdf'});assert.equal(upload.body.success,true,JSON.stringify(upload.body));const name=upload.body.fileName;
@@ -38,7 +53,13 @@ test('full client intake, payment verification, assignment and document ownershi
  assert.equal((await call(other,'post','/api/payu/initiate',{noticeId:code})).status,404);
  const callback={...data,status:'success'};callback.hash=require('../server/src/payments').responseHash(callback,'test-salt','test-key');
  assert.equal((await request(app).post('/api/payu/success').send({...callback,amount:'0.01'})).status,400);
+ assert.equal((await request(app).post('/api/payu/success').send(callback)).status,409,'a signed callback is not sufficient without a provider result');
+ assert.equal((await require('../server/src/models/clientPayment.model').ClientPayment.findOne({txnId:data.txnid})).status,'Pending');
+ providerOutcome(data);
+ assert.equal((await call(client,'post','/api/payu/reconcile/'+data.txnid,{})).status,403);
+ assert.equal((await call(admin,'post','/api/payu/reconcile/'+data.txnid,{})).body.data.status,'Paid');
  assert.equal((await request(app).post('/api/payu/success').send(callback)).status,302);assert.equal((await request(app).post('/api/payu/success').send(callback)).status,302);
+ assert.equal((await require('../server/src/models/clientPayment.model').ClientPayment.findOne({txnId:data.txnid})).gatewayOutcome,'captured');
  assert.equal(await require('../server/src/access').ClientNotification.countDocuments({noticeId:code,message:/^Payment verified\./}),1,'repeated gateway callbacks notify the client only once');
  const assignment=await call(admin,'post','/api/client-portal/notices/'+id+'/assign-lawyer',{lawyerId:lawyerUser.id});assert.equal(assignment.body.success,true,JSON.stringify(assignment.body));
  assert.equal((await lawyer.get('/api/client-portal/notices')).body.data.length,1);
@@ -201,6 +222,7 @@ test('external payment reconciliation is administrator-only and cannot overwrite
  assert.equal((await call(admin,'post','/api/payment-ledger/'+second.body.data._id+'/verify',{reference:'duplicate-proof'})).status,409);assert.equal((await require('../server/src/models/clientPayment.model').ClientPayment.findById(second.body.data._id)).status,'Pending');
  const race=await ClientNotice.create({noticeId:'N-RECHECK-SETTLEMENT',clientId:String(clientUser._id),authorityLetter:authority,category:'Contract',subject:'Synthetic settlement race',generatedNotice:'Draft'});
  const payment=await call(client,'post','/api/payu/initiate',{noticeId:race.noticeId});assert.equal(payment.status,200);const callback={...payment.body.data,status:'success'};callback.hash=require('../server/src/payments').responseHash(callback,'test-salt','test-key');
+ providerOutcome(payment.body.data);
  const result=await Promise.all([request(app).post('/api/payu/success').send(callback),call(client,'post','/api/client-portal/payments',{noticeId:race.noticeId,amount:1000,method:'Bank Transfer'})]);assert.equal(result[0].status,302);assert.ok([200,409].includes(result[1].status));assert.equal((await ClientNotice.findById(race.id)).paymentStatus,'Paid');
 });
 test('profile and administrator account changes cannot create duplicate login identities',async()=>{
@@ -271,11 +293,14 @@ test('client-scoped Excel import, repeat preparation and client fees',async()=>{
  const {ClientPayment}=require('../server/src/models/clientPayment.model')
  const {MatterEvent}=require('../server/src/models/matterWork.model')
  assert.equal(await ClientNotice.countDocuments({batchId:batch,paymentStatus:'Paid'}),0)
+ providerOutcome(requestData,'failure');
  assert.equal((await callback({...success,status:'failure'})).status,302)
  assert.equal(await ClientPayment.countDocuments({batchId:batch,status:'Failed'}),200)
+ providerOutcome(requestData);
  assert.equal((await callback(success)).status,409)
  const retry=(await call(client,'post',initiate,payload)).body.data
  assert.notEqual(retry.txnid,requestData.txnid)
+ providerOutcome(retry);
  assert.equal((await callback({...retry,status:'success'})).status,302)
  assert.equal((await callback({...retry,status:'success'})).status,302)
  assert.equal(await ClientNotice.countDocuments({batchId:batch,paymentStatus:'Paid'}),200)

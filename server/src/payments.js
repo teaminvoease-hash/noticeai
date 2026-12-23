@@ -14,6 +14,7 @@ const { ClientPayment } = require("./models/clientPayment.model");
 const { MatterEvent } = require("./models/matterWork.model");
 const { priceFor } = require("./services/pricing");
 const { checkoutUnavailable: availability } = require("./config/commercialReview");
+const { verifyPayment, paymentEnvironment } = require("./services/payuVerification");
 const sha = (s) => crypto.createHash("sha512").update(s).digest("hex");
 function responseHash(d, salt, key) {
   let s = `${salt}|${d.status}||||||${d.udf5 || ""}|${d.udf4 || ""}|${d.udf3 || ""}|${d.udf2 || ""}|${d.udf1 || ""}|${d.email}|${d.firstname}|${d.productinfo}|${d.amount}|${d.txnid}|${key}`;
@@ -23,6 +24,8 @@ function responseHash(d, salt, key) {
 const router = express.Router();
 const money = (n) => Math.round(n * 100);
 function checkout(p) {
+  if (p.gatewayEnvironment && p.gatewayEnvironment !== paymentEnvironment())
+    fail(409, "This checkout belongs to a different PayU environment. Reconcile it before creating another.");
   const data = {
     key: process.env.PAYU_KEY,
     txnid: p.gatewayTxnId || p.txnId,
@@ -220,6 +223,7 @@ async function initiate(req, res, bulk) {
         txnId: i ? txnId + "-" + i : txnId,
         amount: unitPaise / 100,
         method: "PayU",
+        gatewayEnvironment: paymentEnvironment(),
         billingEmail: client.email,
         status: "Pending",
         activeGatewayNotice: clientId + ":" + noticeId,
@@ -268,7 +272,8 @@ function validCallback(d, p) {
       ["firstname", "email", "productinfo"].every((k) => request[k] === d[k]))
   );
 }
-async function settle(p, paid, session) {
+async function settle(p, verified, session) {
+  const { paid, reference, outcome } = verified;
   const filter = {
     clientId: p.clientId,
     method: "PayU",
@@ -294,6 +299,9 @@ async function settle(p, paid, session) {
     {
       $set: {
         status: paid ? "Paid" : "Failed",
+        gatewayReference: reference,
+        gatewayOutcome: outcome,
+        gatewayReconciledAt: new Date(),
         ...(paid ? { verifiedAt: new Date() } : {}),
       },
       $unset: { activeGatewayNotice: 1 },
@@ -380,8 +388,11 @@ router.post(
     const p = await ClientPayment.findOne({ txnId: d.txnid });
     if (!p || !validCallback(d, p))
       fail(400, "Payment details do not match the initiated transaction");
+    const verified = await verifyPayment(p);
+    if (d.status === "success" && !verified.paid)
+      fail(409, "PayU callback and verification disagree. Reconciliation required.");
     const paid = await mongoose.connection.transaction((session) =>
-      settle(p, d.status === "success", session),
+      settle(p, verified, session),
     );
     res.redirect(
       (process.env.APP_ORIGIN || "") +
@@ -390,5 +401,22 @@ router.post(
         encodeURIComponent(p.txnId),
     );
   }),
+);
+// Recover pending checkouts when a callback is missed. Never accept a client-
+// supplied amount or status, and never manually override PayU results.
+router.post(
+  "/reconcile/:id",
+  allow("admin"),
+  wrap(async (req, res) => {
+    const id = req.params.id;
+    if (!/^[A-Za-z0-9_-]{1,100}$/.test(id)) fail(400, "Invalid PayU reference.");
+    const p = await ClientPayment.findOne({ txnId: id, method: "PayU" });
+    if (!p || (p.gatewayTxnId && p.gatewayTxnId !== id))
+      fail(404, "Choose the original PayU transaction reference.");
+    const verified = await verifyPayment(p);
+    const paid = await mongoose.connection.transaction(session => settle(p, verified, session));
+    res.json({ success: true, data: { txnId: id, status: paid ? "Paid" : "Failed" },
+      message: paid ? "PayU confirmed the captured payment." : "PayU confirmed a failed payment." });
+  })
 );
 module.exports = { router, responseHash, validCallback };
