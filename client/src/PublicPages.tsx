@@ -1,3 +1,4 @@
+import "./landing.css";
 import ProfessionalNotice from "@/components/platform/ProfessionalNotice";
 import { useEffect, useState, type FormEvent } from "react";
 import { useParams, Link } from "react-router-dom";
@@ -13,7 +14,7 @@ export function LegalPage() {
   const { policy = "" } = useParams();
   const item = policies[policy as keyof typeof policies];
   return (
-    <PublicLayout>
+    <PublicLayout appearance="classic">
       <main className="premium-section">
         <ProfessionalNotice />
         {policy === "compliance" && (
@@ -146,7 +147,7 @@ export function ContactPage() {
     }
   }
   return (
-    <PublicLayout>
+    <PublicLayout appearance="classic">
       <main className="premium-section contact-layout">
         <div>
           <p className="public-eyebrow">BUSINESS ONBOARDING & SUPPORT</p>
