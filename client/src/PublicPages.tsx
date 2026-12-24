@@ -160,15 +160,16 @@ export function ContactPage() {
             you need. Create an account to upload confidential evidence; this
             public form is for general enquiries.
           </p>
+          <p><strong>INVO EASE LLP</strong><br/>Agrawal Chamber, 458-459, 3, Veer Savarkar Block, Shakarpur, Delhi 110092<br/>GSTIN: 07AALFI1207N1Z9</p>
           <div className="contact-methods">
-            <a href="tel:9266478940">
-              Business enquiries<strong>+91 9266478940</strong>
+            <a href="tel:9990670288">
+              Business enquiries<strong>+91 9990670288</strong>
             </a>
-            <a href="tel:9429693037">
-              Platform support<strong>+91 9429693037</strong>
+            <a href="tel:9990670288">
+              Platform support<strong>+91 9990670288</strong>
             </a>
-            <a href="mailto:support@credend.in">
-              Email support<strong>support@credend.in</strong>
+            <a href="mailto:teaminvoease@gmail.com">
+              Email support<strong>teaminvoease@gmail.com</strong>
             </a>
           </div>
         </div>
