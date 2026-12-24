@@ -34,7 +34,7 @@ function checkout(p) {
     data.udf1 || "", data.udf2 || "", data.udf3 || "", data.udf4 || "", data.udf5 || "",
     "", "", "", "", "", process.env.PAYU_SALT,
   ].join("|"));
-  const base = process.env.APP_ORIGIN;
+  const base = process.env.APP_ORIGIN.replace(/\/+$/, "");
   data.surl = base + "/api/payu/success";
   data.furl = base + "/api/payu/failure";
   data.payuUrl =
@@ -250,6 +250,21 @@ async function initiate(req, res, bulk) {
     throw e;
   }
   if (!order) fail(409, "The order changed. Refresh to check its status.");
+  // An existing single-notice live attempt may have reached the gateway even
+  // if its browser callback never returned. Do not create a second order until
+  // PayU has confirmed the first is terminal.
+  if (!bulk && order._id && process.env.PAYU_IS_LIVE === "true") {
+    const result = await require("./services/payuVerification").verifyPayment(order);
+    if (result === "paid" || result === "failed") {
+      const paid = await mongoose.connection.transaction(session =>
+        settle(order, result === "paid", session));
+      return res.json({ success: true, data: { paymentResolved: paid ? "paid" : "failed" } });
+    }
+    if (result !== "not-found")
+      fail(409, "Your existing payment is still awaiting PayU confirmation. Do not pay again. Please refresh later or contact the administrator with the transaction reference below.");
+    // PayU has no record of the ID under the current merchant credentials.
+    // Submit that same ID, not a second potentially chargeable transaction.
+  }
   res.json({ success: true, data: checkout(order) });
 }
 router.post(
