@@ -29,7 +29,7 @@ export default function PublicLayout({
         <>
           <div className="public-announcement">
             <span>Business notice management, from facts to final record.</span>
-            <a href="tel:9266478940">+91 9266478940</a>
+            <a href="tel:9990670288">+91 9990670288</a>
           </div>
           <header className="public-nav">
             <Link to="/" className="public-logo">
@@ -37,7 +37,7 @@ export default function PublicLayout({
                 <Scales size={23} weight="duotone" />
               </span>
               <div>
-                ResolveX<small>BY CREDEND</small>
+                ResolveX<small>BY INVO EASE LLP</small>
               </div>
             </Link>
             <nav aria-label="Public navigation">
@@ -64,12 +64,12 @@ export default function PublicLayout({
             <Link
               to="/"
               className="rx-brand"
-              aria-label="ResolveX by CredEnd home"
+              aria-label="ResolveX by INVO EASE LLP home"
             >
               <strong>
                 Resolve<span>X</span>
               </strong>
-              <small>by CredEnd</small>
+              <small>by INVO EASE LLP</small>
             </Link>
           ) : (
             <Link to="/" className="public-logo">
@@ -77,7 +77,7 @@ export default function PublicLayout({
                 <Scales size={23} />
               </span>
               <div>
-                ResolveX<small>BY CREDEND</small>
+                ResolveX<small>BY INVO EASE LLP</small>
               </div>
             </Link>
           )}
@@ -85,7 +85,8 @@ export default function PublicLayout({
             Structured preparation. Professional review.
             <br />A clearer record of every business notice.
           </p>
-          <a href="mailto:support@credend.in">support@credend.in</a>
+          <a href="mailto:teaminvoease@gmail.com">teaminvoease@gmail.com</a>
+          <p>INVO EASE LLP · GSTIN: 07AALFI1207N1Z9<br/>Agrawal Chamber, 458-459, 3, Veer Savarkar Block, Shakarpur, Delhi 110092</p>
         </div>
         <div>
           <strong>Workspaces</strong>
@@ -96,10 +97,14 @@ export default function PublicLayout({
         </div>
         <div>
           <strong>Information</strong>
+          <Link to="/about">About us</Link>
           <Link to="/contact">Contact & support</Link>
+          <Link to="/pricing">Service pricing</Link>
+          <Link to="/delivery-policy">Service delivery policy</Link>
+          <Link to="/business-details">Registered business details</Link>
           <Link to="/terms">Terms of service</Link>
           <Link to="/privacy">Privacy policy</Link>
-          <Link to="/refund">Refund policy</Link>
+          <Link to="/refund">Refund & cancellation policy</Link>
           <Link to="/compliance">Professional compliance</Link>
         </div>
         <p className="public-footer-note">
