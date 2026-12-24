@@ -280,6 +280,34 @@ router.post(
     });
   }),
 );
+router.post(
+  "/matters/:id/pricing",
+  a.allow("admin"),
+  a.wrap(async (req, res) => {
+    const { validPrice, priceFor } = require("./services/pricing");
+    const amount = req.body.amount;
+    if (amount !== null && (!validPrice(amount) || amount > 1e10))
+      a.fail(400, "Enter a positive rupee fee with up to two decimal places or reset to standard.");
+    const reason = scalar(req.body.reason || "", 500);
+    if (!reason) a.fail(400, "Record the reason for the pricing change.");
+    const data = await mongoose.connection.transaction(async session => {
+      const n = await a.ClientNotice.findById(req.params.id).session(session);
+      if (!n) a.fail(404, "Notice not found");
+      if (n.paymentStatus === "Paid" || await ClientPayment.exists({
+        clientId: n.clientId, noticeId: n.noticeId, status: { $in: ["Paid", "Pending", "Success", "Verified"] }
+      }).session(session)) a.fail(409, "Existing payments must be reconciled before changing pricing.");
+      const before = await priceFor(n.clientId, n, session);
+      n.priceOverride = amount === null ? undefined : amount;
+      await n.save({ session });
+      const after = await priceFor(n.clientId, n, session);
+      await MatterEvent.create([{noticeId: n.noticeId, actorId: req.session.user.id,
+        actorRole: "admin", label: "Notice pricing updated",
+        detail: "₹" + before + " → ₹" + after + " · " + reason}], { session });
+      return { amount: after, override: n.priceOverride ?? null };
+    });
+    res.json({ success: true, data });
+  }),
+);
 router.get(
   "/matters/:id",
   a.allow("client", "admin", "lawyer"),
@@ -315,10 +343,17 @@ router.get(
             }).lean()
           : Promise.resolve(null),
       ]);
+    const assignedAdvocate=n.lawyerId&&mongoose.isValidObjectId(n.lawyerId)?await a.Lawyer.findById(n.lawyerId).select('status credentialReview'):null;
     res.json({
       success: true,
       data: {
-        notice: n,
+        notice: role === "lawyer" ? {...n.toObject(), priceOverride: undefined} : n,
+        pricing: role === "lawyer" || n.paymentStatus === "Paid" ? null : {
+          amount: payments.find(p => p.status === "Pending")?.amount ?? await require("./services/pricing").priceFor(n.clientId, n),
+          override: n.priceOverride ?? null,
+          locked: payments.some(p => ["Pending", "Paid", "Success", "Verified"].includes(p.status)),
+        },
+        capabilities:{paymentGateway:!require("./config/commercialReview").checkoutUnavailable(),emailDelivery:!!process.env.SMTP_HOST&&!!process.env.SMTP_FROM&&(process.env.APP_ENV!=='staging'||process.env.STAGING_ALLOW_EXTERNAL_DELIVERY==='true')},
         client,
         recipient,
         documents: documents.map((d) => ({
@@ -328,7 +363,7 @@ router.get(
         events,
         versions,
         payments,
-        workflow: require("./workflow").workflow(n, client, documents),
+        workflow: require("./workflow").workflow(n, client, documents, assignedAdvocate),
       },
     });
   }),
@@ -376,6 +411,7 @@ router.post(
       a.fail(400, "Document title and instructions are required");
     let data;
     await mongoose.connection.transaction(async (session) => {
+      await service.lockDocumentMatter(req,n,session);
       [data] = await a.ClientDocument.create(
         [
           {
@@ -389,11 +425,6 @@ router.post(
             status: "Requested",
           },
         ],
-        { session },
-      );
-      await a.ClientNotice.updateOne(
-        { _id: n._id },
-        { $set: { status: "pending" } },
         { session },
       );
       await service.event(req, n, "Document requested", type, session);
@@ -412,3 +443,4 @@ router.post(
   a.wrap(service.reviewDocument),
 );
 module.exports = router;
+

@@ -47,18 +47,18 @@ const AdminTemplatesPage = () => {
   }, [templates, searchText, categoryFilter, statusFilter]);
 
   return (
-    <AdminPortalLayout activeKey="templates" title="Templates Display" subtitle="Display legal notice templates used for AI-based draft generation." actions={<><Link className="btn btn-light" to="/admin-templates-create">Create Template</Link><Link className="btn btn-light" to="/admin-dashboard">Dashboard</Link></>}>
+    <AdminPortalLayout activeKey="templates" title="Notice templates" subtitle="Display legal notice templates used for AI-based draft generation." actions={<><Link className="btn btn-light" to="/admin-templates-create">Create Template</Link><Link className="btn btn-light" to="/admin-dashboard">Dashboard</Link></>}>
       <article className="table-panel">
         <div className="search-row">
-          <input type="text" placeholder="Search by template, category, version" value={searchText} onChange={(e) => setSearchText(e.target.value)} />
-          <input type="text" placeholder="Filter by category" value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)} />
-          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+          <input aria-label="Search by template, category, version" type="text" placeholder="Search by template, category, version" value={searchText} onChange={(e) => setSearchText(e.target.value)} />
+          <input aria-label="Filter by category" type="text" placeholder="Filter by category" value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)} />
+          <select aria-label="Status filter" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
             <option value="all">All Status</option>
             <option value="active">Active</option>
             <option value="inactive">Inactive</option>
           </select>
         </div>
-        <div className="table-scroll">
+        <div tabIndex={0} role="region" aria-label="Scrollable records" className="table-scroll">
           <table className="crud-table">
             <thead><tr><th>Template ID</th><th>Name</th><th>Category</th><th>Version</th><th>Status</th><th>Last Updated</th><th>Edit</th></tr></thead>
             <tbody>
@@ -79,7 +79,7 @@ const AdminTemplatesPage = () => {
           </table>
         </div>
       </article>
-      <div className="pagination-wrap"><p className="pagination-meta">Showing {filteredTemplates.length} of {templates.length}</p><div className="pagination"><span className="page-btn active">1</span></div></div>
+      <div className="pagination-wrap"><p className="pagination-meta">Showing {filteredTemplates.length} of {templates.length}</p></div>
     </AdminPortalLayout>
   );
 };

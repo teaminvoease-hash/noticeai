@@ -156,7 +156,7 @@ const ClientDocuments = () => {
           <h3>Lawyer Document Requests</h3>
           <p className="pagination-meta">Display only the document requests sent by your assigned lawyer.</p>
         </div>
-        <div className="table-scroll">
+        <div tabIndex={0} role="region" aria-label="Scrollable records" className="table-scroll">
           <table className="crud-table">
             <thead>
               <tr>
@@ -208,7 +208,7 @@ const ClientDocuments = () => {
 
       <div className="pagination-wrap">
         <p className="pagination-meta">Showing {lawyerRequests.length} of {lawyerRequests.length}</p>
-        <div className="pagination"><span className="page-btn active">1</span></div>
+
       </div>
 
       {uploadRequest ? (
@@ -216,14 +216,14 @@ const ClientDocuments = () => {
           <div className="form-panel" style={{ width: "min(720px, 92vw)", maxHeight: "88vh", overflowY: "auto" }}>
             <h3>Upload Requested Documents</h3>
             <form className="crud-form" onSubmit={(e) => { e.preventDefault(); handleUploadRequestDocuments(); }}>
-              <label>Notice ID</label>
-              <input type="text" value={uploadRequest.noticeId || ""} readOnly />
+              <label htmlFor="field-notice-id">Notice ID</label>
+              <input id="field-notice-id" type="text" value={uploadRequest.noticeId || ""} readOnly />
 
-              <label>Requested Document Type</label>
-              <input type="text" value={uploadRequest.type || ""} readOnly />
+              <label htmlFor="field-requested-document-type">Requested Document Type</label>
+              <input id="field-requested-document-type" type="text" value={uploadRequest.type || ""} readOnly />
 
-              <label>Request Message</label>
-              <textarea value={uploadRequest.requestMessage || ""} readOnly />
+              <label htmlFor="field-request-message">Request Message</label>
+              <textarea id="field-request-message" value={uploadRequest.requestMessage || ""} readOnly />
 
               <label>Already Uploaded Files</label>
               <div>
@@ -240,8 +240,8 @@ const ClientDocuments = () => {
                 )}
               </div>
 
-              <label>Upload PDF Documents</label>
-              <input type="file" accept=".pdf" multiple onChange={handleRequestFileSelection} />
+              <label htmlFor="field-upload-pdf-documents">Upload PDF Documents</label>
+              <input id="field-upload-pdf-documents" type="file" accept=".pdf" multiple onChange={handleRequestFileSelection} />
               {requestFiles.length > 0 ? (
                 <p className="pagination-meta">Selected: {requestFiles.map((file) => file.name).join(", ")}</p>
               ) : null}

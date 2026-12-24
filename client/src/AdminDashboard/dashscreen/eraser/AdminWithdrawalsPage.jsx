@@ -120,27 +120,27 @@ const AdminWithdrawalsPage = () => {
   return (
     <AdminPortalLayout
       activeKey="withdrawals"
-      title="Withdrawals Display"
-      subtitle="Display advocate wallet withdrawal requests."
+      title="Withdrawals"
+      subtitle="Check the accounting reference and bank details before recording a decision."
       actions={<Link className="btn btn-light" to="/admin-dashboard">Dashboard</Link>}
     >
       <article className="table-panel">
         <div className="search-row">
-          <input
+          <input aria-label="Search by request id, advocate, bank, status"
             type="text"
             placeholder="Search by request id, advocate, bank, status"
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
           />
-          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+          <select aria-label="Status filter" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
             <option value="all">All Status</option>
             <option value="pending">Pending</option>
             <option value="approved">Approved</option>
             <option value="rejected">Rejected</option>
           </select>
-          <input type="date" value={dateFilter} onChange={(e) => setDateFilter(e.target.value)} />
+          <input aria-label="Date filter" type="date" value={dateFilter} onChange={(e) => setDateFilter(e.target.value)} />
         </div>
-        <div className="table-scroll">
+        <div tabIndex={0} role="region" aria-label="Scrollable records" className="table-scroll">
           <table className="crud-table">
             <thead>
               <tr>
@@ -169,7 +169,7 @@ const AdminWithdrawalsPage = () => {
                   <td>{item.bankAccount || "-"}</td>
                   <td>{item.ifsc || "-"}</td>
                   <td>
-                    <select
+                    <select aria-label={"Withdrawal status for "+item.request_id}
                       value={String(item.status || "pending").toLowerCase()}
                       onChange={(e) => handleStatusChange(item, e.target.value)}
                       disabled={updatingStatusId === item._id}
@@ -180,7 +180,7 @@ const AdminWithdrawalsPage = () => {
                     </select>
                   </td>
                   <td>
-                    <input
+                    <input aria-label="Admin remark"
                       type="text"
                       value={remarkDrafts[item._id] ?? item.adminRemarks ?? ""}
                       onChange={(e) => setRemarkDrafts((prev) => ({ ...prev, [item._id]: e.target.value }))}
@@ -205,7 +205,7 @@ const AdminWithdrawalsPage = () => {
       </article>
       <div className="pagination-wrap">
         <p className="pagination-meta">Showing {filteredWithdrawals.length} of {withdrawals.length}</p>
-        <div className="pagination"><span className="page-btn active">1</span></div>
+
       </div>
     </AdminPortalLayout>
   );

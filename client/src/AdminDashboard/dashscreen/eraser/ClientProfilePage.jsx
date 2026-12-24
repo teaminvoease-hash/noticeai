@@ -175,71 +175,71 @@ const ClientProfilePage = () => {
       <article className="form-panel">
         <h3>Basic Details</h3>
         <form className="crud-form" onSubmit={handleSave}>
-          <label>Full Name</label>
-          <input
+          <label htmlFor="field-full-name">Full Name</label>
+          <input id="field-full-name"
             type="text"
             placeholder="Enter full name"
             value={formData.name}
             onChange={(e) => handleFieldChange("name", e.target.value)}
           />
 
-          <label>Email</label>
-          <input
+          <label htmlFor="field-email">Email</label>
+          <input id="field-email"
             type="email"
             placeholder="Enter email address"
             value={formData.email}
             onChange={(e) => handleFieldChange("email", e.target.value)}
           />
 
-          <label>Phone Number</label>
-          <input
+          <label htmlFor="field-phone-number">Phone Number</label>
+          <input id="field-phone-number"
             type="text"
             placeholder="+91 98XXXXXXXX"
             value={formData.phone}
             onChange={(e) => handleFieldChange("phone", e.target.value)}
           />
 
-          <label>Address</label>
-          <textarea
+          <label htmlFor="field-address">Address</label>
+          <textarea id="field-address"
             placeholder="Enter full address"
             value={formData.address}
             onChange={(e) => handleFieldChange("address", e.target.value)}
           />
 
-          <label>City</label>
-          <input
+          <label htmlFor="field-city">City</label>
+          <input id="field-city"
             type="text"
             placeholder="Enter city"
             value={formData.city}
             onChange={(e) => handleFieldChange("city", e.target.value)}
           />
 
-          <label>State</label>
-          <input
+          <label htmlFor="field-state">State</label>
+          <input id="field-state"
             type="text"
             placeholder="Enter state"
             value={formData.state}
             onChange={(e) => handleFieldChange("state", e.target.value)}
           />
 
-          <label>Pincode</label>
-          <input
+          <label htmlFor="field-pincode">Pincode</label>
+          <input id="field-pincode"
             type="text"
             placeholder="Enter pincode"
             value={formData.pincode}
             onChange={(e) => handleFieldChange("pincode", e.target.value)}
           />
 
-          <label>New Password</label>
-          <input
+          <label htmlFor="field-new-password">New Password</label>
+          <input id="field-new-password"
             type="password"
             placeholder="Enter new password"
             value={formData.newPassword}
             onChange={(e) => handleFieldChange("newPassword", e.target.value)}
           />
 
-          <label>Confirm Password</label>
-          <input
+          <label htmlFor="field-confirm-password">Confirm Password</label>
+          <input id="field-confirm-password"
             type="password"
             placeholder="Confirm password"
             value={formData.confirmPassword}
