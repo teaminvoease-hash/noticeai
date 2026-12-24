@@ -46,6 +46,7 @@ export default function MatterPage() {
     [error, setError] = useState(""),
     [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false),
+    [paymentFeedback, setPaymentFeedback] = useState(null),
     [lawyers, setLawyers] = useState([]),
     [lawyer, setLawyer] = useState(""),
     [editing, setEditing] = useState(false),
@@ -102,6 +103,7 @@ export default function MatterPage() {
     mounted.current = true;
     setData(null);
     setError("");
+    setPaymentFeedback(null);
     setEditing(false);
     setEditFacts(false);
     setVersion(null);
@@ -210,14 +212,26 @@ export default function MatterPage() {
   async function pay() {
     setBusy(true);
     setError("");
+    setPaymentFeedback(null);
     try {
       const d = await api("/api/payu/initiate", "POST", {
         noticeId: data.notice.noticeId,
         confirmedAmount: data.pricing?.amount,
       });
+      if (d.paymentResolved) {
+        await load();
+        setPaymentFeedback({
+          error: false,
+          text: d.paymentResolved === "paid"
+            ? "PayU confirmed your payment. No further payment is required."
+            : "PayU confirmed the earlier attempt failed. Review the fee and click Continue to payment gateway to start a new attempt.",
+        });
+        setBusy(false);
+        return;
+      }
       openPayU(d);
     } catch (e) {
-      setError(e.message);
+      setPaymentFeedback({ error: true, text: e.message });
       setBusy(false);
     }
   }
@@ -979,6 +993,11 @@ export default function MatterPage() {
             <p>
               Status: <strong>{n.paymentStatus}</strong>
             </p>
+            {paymentFeedback && (
+              <p className="nx-feedback" role={paymentFeedback.error ? "alert" : "status"}>
+                {paymentFeedback.text}
+              </p>
+            )}
             {isClient && n.paymentStatus !== "Paid" && (
               <>
                 {n.batchId && (
@@ -1007,7 +1026,7 @@ export default function MatterPage() {
                   }
                   onClick={pay}
                 >
-                  {data.capabilities?.paymentGateway
+                  {busy ? "Checking payment…" : data.capabilities?.paymentGateway
                     ? "Continue to payment gateway"
                     : "Online payments unavailable"}
                 </button>
