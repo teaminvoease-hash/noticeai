@@ -29,7 +29,7 @@ export default function ClassicHeader({ requestTo }: { requestTo: string }) {
       <div className="rx-announcement">
         <div className="rx-container">
           <span>Technology-enabled business notice facilitation</span>
-          <a href="tel:+919266478940">Call +91 9266478940</a>
+          <a href="tel:+919990670288">Call +91 9990670288</a>
         </div>
       </div>
       <header className="rx-site-header">
@@ -37,12 +37,12 @@ export default function ClassicHeader({ requestTo }: { requestTo: string }) {
           <Link
             className="rx-brand"
             to="/"
-            aria-label="ResolveX by CredEnd home"
+            aria-label="ResolveX by INVO EASE LLP home"
           >
             <strong>
               Resolve<span>X</span>
             </strong>
-            <small>by CredEnd</small>
+            <small>by INVO EASE LLP</small>
           </Link>
           <nav className="rx-desktop-nav" aria-label="Primary navigation">
             {links.map(([to, text]) => (
