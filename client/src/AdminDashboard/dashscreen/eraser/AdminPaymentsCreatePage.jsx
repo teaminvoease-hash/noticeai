@@ -12,14 +12,14 @@ const AdminPaymentsCreatePage = () => {
   const [submitting, setSubmitting] = useState(false);
   const [clients, setClients] = useState([]);
   const [formData, setFormData] = useState({
-    paymentScope: "per_client",
+    paymentScope: "global",
     clientId: "",
     clientName: "",
-    priceMode: "custom",
-    totalAmount: "",
+    priceMode: "standard",
+    totalAmount: "1200",
     platformFee: "",
     advocateFee: "",
-    status: "pending",
+    status: "verified",
     notes: "",
   });
 
@@ -260,7 +260,7 @@ const AdminPaymentsCreatePage = () => {
           ) : null}
           <p>
             Enter the agreed fixed fee for one notice. A batch uses this amount
-            for each eligible notice. Never use a percentage of the debt or a
+            unless an individual matter has a custom price. Never use a percentage of the debt or a
             recovery-based fee.
           </p>
           <label htmlFor="field-fee-per-notice">Fee per notice (₹)</label>
@@ -325,3 +325,4 @@ const AdminPaymentsCreatePage = () => {
 };
 
 export default AdminPaymentsCreatePage;
+

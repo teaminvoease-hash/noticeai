@@ -29,9 +29,11 @@ function checkout(p) {
     amount: ((p.gatewayTotalPaise || money(p.amount)) / 100).toFixed(2),
     ...p.gatewayRequest,
   };
-  data.hash = sha(
-    `${data.key}|${data.txnid}|${data.amount}|${data.productinfo}|${data.firstname}|${data.email}|${data.udf1}|${data.udf2}|||||||||${process.env.PAYU_SALT}`,
-  );
+  data.hash = sha([
+    data.key, data.txnid, data.amount, data.productinfo, data.firstname, data.email,
+    data.udf1 || "", data.udf2 || "", data.udf3 || "", data.udf4 || "", data.udf5 || "",
+    "", "", "", "", "", process.env.PAYU_SALT,
+  ].join("|"));
   const base = process.env.APP_ORIGIN;
   data.surl = base + "/api/payu/success";
   data.furl = base + "/api/payu/failure";
@@ -51,7 +53,7 @@ function batchFilter(clientId, batchId) {
 async function quote(clientId, batchId, session) {
   const filter = batchFilter(clientId, batchId);
   const notices = await ClientNotice.find(filter)
-    .select("noticeId paymentStatus")
+    .select("noticeId paymentStatus clientId priceOverride")
     .sort({ noticeId: 1 })
     .session(session)
     .lean();
@@ -76,25 +78,26 @@ async function quote(clientId, batchId, session) {
     : unpaid.filter((id) => !reserved.has(id));
   if (resume && resume.allocationCount !== ids.length)
     fail(409, "The existing checkout needs administrator review.");
-  const unitPaise = resume
-    ? money(resume.amount)
-    : ids.length
-      ? money(await priceFor(clientId))
-      : 0;
-  const totalPaise = unitPaise * ids.length;
-  if (
-    !Number.isSafeInteger(totalPaise) ||
-    ids.length > 200 ||
-    (resume && resume.gatewayTotalPaise !== totalPaise)
-  )
+  const amounts = {};
+  if (resume) {
+    for (const id of ids) amounts[id] = money(pending.find(p => p.noticeId === id && p.gatewayTxnId === resume.gatewayTxnId).amount);
+  } else if (ids.length) {
+    const standard = await priceFor(clientId, undefined, session);
+    const { validPrice } = require("./services/pricing");
+    for (const n of notices) if (ids.includes(n.noticeId))
+      amounts[n.noticeId] = money(validPrice(n.priceOverride) ? n.priceOverride : standard);
+  }
+  const totalPaise = ids.reduce((sum, id) => sum + amounts[id], 0);
+  const unitPaise = ids.length && ids.every(id => amounts[id] === amounts[ids[0]]) ? amounts[ids[0]] : null;
+  if (!Number.isSafeInteger(totalPaise) || ids.length > 200 ||
+      (resume && resume.gatewayTotalPaise !== totalPaise))
     fail(409, "Check the fee and batch size with the administrator.");
-  const token = sha(
-    JSON.stringify([clientId, batchId, ids, totalPaise, resume?.gatewayTxnId]),
-  );
+  const token = sha(JSON.stringify([clientId, batchId, ids, ids.map(id => amounts[id]), totalPaise, resume?.gatewayTxnId]));
   return {
     batchId,
     ids,
     unitPaise,
+    amounts,
     totalPaise,
     token,
     resume: resume?.gatewayTxnId,
@@ -134,7 +137,7 @@ async function initiate(req, res, bulk) {
       const client = await Client.findById(clientId).session(session);
       if (!client?.authorityLetter || client.authorityStatus !== "approved")
         fail(409, "Approved authority is required.");
-      let ids, unitPaise, batchId;
+      let ids, amounts, totalPaise, batchId;
       if (bulk) {
         batchId = req.body.batchId;
         const q = await quote(clientId, batchId, session);
@@ -156,7 +159,8 @@ async function initiate(req, res, bulk) {
             .session(session)
             .lean();
         ids = q.ids;
-        unitPaise = q.unitPaise;
+        amounts = q.amounts;
+        totalPaise = q.totalPaise;
       } else {
         ids = [req.body.noticeId];
         const n = await ClientNotice.findOne({
@@ -182,7 +186,10 @@ async function initiate(req, res, bulk) {
             fail(409, "A pending payment requires reconciliation.");
           return pending;
         }
-        unitPaise = money(await priceFor(clientId));
+        totalPaise = money(await priceFor(clientId, n, session));
+        if (req.body.confirmedAmount !== undefined && (typeof req.body.confirmedAmount !== "number" || money(req.body.confirmedAmount) !== totalPaise))
+          fail(409, "The notice fee has changed. Refresh and review the current price before paying.");
+        amounts = { [n.noticeId]: totalPaise };
       }
       // Write each matter within the same transaction as its unique pending reservation.
       const lock = await ClientNotice.updateMany(
@@ -199,9 +206,9 @@ async function initiate(req, res, bulk) {
         fail(409, "Payment state changed. Please refresh.");
       const txnId = crypto.randomBytes(12).toString("hex");
       const gatewayRequest = {
-        firstname: client.name,
-        email: client.email,
-        phone: client.phone || "",
+        firstname: String(client.name || "").trim(),
+        email: String(client.email || "").trim(),
+        phone: String(client.phone || "").replace(/[^0-9]/g, "").replace(/^91(?=\d{10}$)/, ""),
         productinfo: bulk
           ? "NoticeX batch - " + ids.length + " requests"
           : "Legal Notice - " + ids[0],
@@ -209,16 +216,17 @@ async function initiate(req, res, bulk) {
         udf2: bulk ? batchId : ids[0],
       };
       if (
-        !client.name ||
-        !client.email ||
-        [client.name, client.email].some((v) => v.includes("|"))
+        !gatewayRequest.firstname ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gatewayRequest.email) ||
+        !/^\d{10}$/.test(gatewayRequest.phone) ||
+        [gatewayRequest.firstname, gatewayRequest.email].some((v) => v.includes("|"))
       )
-        fail(400, "Check your billing name and email in Profile.");
+        fail(400, "Check your billing name, email and 10-digit mobile number in Profile.");
       const allocations = ids.map((noticeId, i) => ({
         clientId,
         noticeId,
         txnId: i ? txnId + "-" + i : txnId,
-        amount: unitPaise / 100,
+        amount: amounts[noticeId] / 100,
         method: "PayU",
         billingEmail: client.email,
         status: "Pending",
@@ -229,7 +237,7 @@ async function initiate(req, res, bulk) {
               gatewayTxnId: txnId,
               batchId,
               allocationCount: ids.length,
-              gatewayTotalPaise: unitPaise * ids.length,
+              gatewayTotalPaise: totalPaise,
             }
           : {}),
       }));
@@ -392,3 +400,4 @@ router.post(
   }),
 );
 module.exports = { router, responseHash, validCallback };
+

@@ -38,26 +38,13 @@ router.get(
           note: "Scope and lawful fees are confirmed privately under a separate engagement.",
         },
       });
-    const p = await require("./models/adminPayment.model")
-      .AdminPayment.findOne({
-        paymentScope: "global",
-        status: { $in: ["verified", "active"] },
-      })
-      .sort({ updatedAt: -1 });
+    const amount = await require("./services/pricing").priceFor();
     res.json({
       success: true,
-      data:
-        p && p.totalAmount > 0
-          ? {
-              available: true,
-              amount: p.totalAmount,
-              currency: "INR",
-              note: "Confirmed scope and any applicable taxes are agreed before payment.",
-            }
-          : {
-              available: false,
-              note: "Contact the team for current pricing and matter scope.",
-            },
+      data: {
+        available: true, amount, currency: "INR",
+        note: "Confirmed scope and any applicable taxes are agreed before payment.",
+      },
     });
   }),
 );
@@ -142,3 +129,4 @@ router.post(
   }),
 );
 module.exports = router;
+

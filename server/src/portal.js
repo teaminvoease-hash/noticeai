@@ -52,7 +52,7 @@ router.put('/documents/:id',wrap(async(req,res)=>{
  return require('./matterServices').reviewDocument(req,res);
 }));
 router.get('/payments',allow('admin','client'),run('getPayments'));
-router.post('/payments',allow('client'),wrap(async(req,res,next)=>{const n=await noticeAccess(req,req.body.noticeId,true);if(n.paymentStatus==='Paid')fail(409,'This notice has already been paid');await require('./authority').requireAuthority(n.clientId);if(req.body.method==='PayU')fail(400,'Use the PayU gateway to initiate this payment');const amount=await require('./services/pricing').priceFor(n.clientId);if(Number(req.body.amount)!==amount)fail(400,'The amount must match the administrator-configured service price.');req.body.amount=amount;req.paymentMatter=n;next()}),run('createPayment'));
+router.post('/payments',allow('client'),wrap(async(req,res,next)=>{const n=await noticeAccess(req,req.body.noticeId,true);if(n.paymentStatus==='Paid')fail(409,'This notice has already been paid');await require('./authority').requireAuthority(n.clientId);if(req.body.method==='PayU')fail(400,'Use the PayU gateway to initiate this payment');const amount=await require('./services/pricing').priceFor(n.clientId,n);if(Number(req.body.amount)!==amount)fail(400,'The amount must match the administrator-configured service price.');req.body.amount=amount;req.paymentMatter=n;next()}),run('createPayment'));
 router.get('/delivery-tracking',allow('admin','client'),run('getDeliveryTracking'));
 router.get('/downloads',allow('admin','client'),run('getDownloads'));
 router.get('/notifications',allow('admin','client'),run('getNotifications'));
@@ -79,3 +79,4 @@ router.post('/defaulters',allow('client'),run('createDefaulter'));
 router.use('/defaulters/:id',wrap(async(req,res,next)=>{const d=await a.ClientDefaulter.findById(req.params.id);if(!d)fail(404,'Record not found');if(req.session.user.role!=='admin'&&d.clientId!==req.session.user.id)fail(404,'Record not found');next()}));
 router.get('/defaulters/:id',run('getDefaulterById'));router.put('/defaulters/:id',allow('client'),run('updateDefaulter'));
 module.exports=router;
+

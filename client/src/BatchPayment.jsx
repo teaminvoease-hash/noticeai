@@ -69,7 +69,7 @@ export default function BatchPayment({ batch, rows }) {
             {quote.test ? " · Test mode" : ""}
           </h2>
           <p>
-            {lines.length} notices × {rupees(quote.unitPaise)} each ·{" "}
+            {lines.length} notices {quote.unitPaise == null ? "· Individual fees" : "× " + rupees(quote.unitPaise) + " each"} ·{" "}
             {quote.paid} paid · {quote.excluded} reserved separately
           </p>
         </div>
@@ -117,7 +117,7 @@ export default function BatchPayment({ batch, rows }) {
                     <td>{n.noticeId}</td>
                     <td>{n.defaulterName}</td>
                     <td>{n.batchInvoice || "—"}</td>
-                    <td>{rupees(quote.unitPaise)}</td>
+                    <td>{rupees(quote.amounts?.[n.noticeId] ?? quote.unitPaise)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -169,3 +169,4 @@ export default function BatchPayment({ batch, rows }) {
     </section>
   );
 }
+

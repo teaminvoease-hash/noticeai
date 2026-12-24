@@ -1,5 +1,4 @@
 import { openPayU } from "./lib/payu";
-import NoticeFee from "./NoticeFee";
 import { useClientUpdates } from "./lib/notifications";
 import DeliveryPanel from "./components/platform/DeliveryPanel";
 import ProfessionalNotice from "./components/platform/ProfessionalNotice";
@@ -64,7 +63,9 @@ export default function MatterPage() {
     [editFacts, setEditFacts] = useState(false),
     [facts, setFacts] = useState({ subject: "", caseSummary: "" }),
     [loadingMore, setLoadingMore] = useState(false),
-    [reconciliations, setReconciliations] = useState({});
+    [reconciliations, setReconciliations] = useState({}),
+    [customPrice, setCustomPrice] = useState(""),
+    [priceReason, setPriceReason] = useState("");
   const updates = useClientUpdates(role === "client");
   const latestClientUpdate = updates.items.find(
     (item) => item.matterId === id,
@@ -82,6 +83,8 @@ export default function MatterPage() {
     const result = await api("/api/matters/" + id);
     if (!mounted.current) return;
     setData(result);
+    setCustomPrice(result.pricing?.override == null ? "" : String(result.pricing.override));
+    setPriceReason("");
     setEvents(result.events);
     setVersions(result.versions);
     setMoreEvents(result.events.length === 30);
@@ -210,6 +213,7 @@ export default function MatterPage() {
     try {
       const d = await api("/api/payu/initiate", "POST", {
         noticeId: data.notice.noticeId,
+        confirmedAmount: data.pricing?.amount,
       });
       openPayU(d);
     } catch (e) {
@@ -984,7 +988,7 @@ export default function MatterPage() {
                     </Link>
                   </p>
                 )}
-                <NoticeFee />
+                <p><strong>₹{data.pricing?.amount?.toLocaleString("en-IN")}</strong> · {data.pricing?.locked ? "Existing payment amount" : "Current notice fee"}</p>
                 <p>
                   Authority approval and configured pricing are required before
                   the gateway can open. No payment is taken when you submit a
@@ -1008,6 +1012,24 @@ export default function MatterPage() {
                     : "Online payments unavailable"}
                 </button>
               </>
+            )}
+            {role === "admin" && data.pricing && (
+              <form className="matter-form" onSubmit={e => {
+                e.preventDefault();
+                act(() => api("/api/matters/" + id + "/pricing", "POST", {
+                  amount: customPrice.trim() === "" ? null : Number(customPrice),
+                  reason: priceReason
+                }), "Notice pricing updated.");
+              }}>
+                <p>Current fee: <strong>₹{data.pricing.amount.toLocaleString("en-IN")}</strong> · {data.pricing.override == null ? "Standard / client pricing" : "Matter override"}</p>
+                {data.pricing.locked ? <p>Pricing is locked while payment is pending or recorded.</p> : <>
+                  <label htmlFor="matter-override">Custom fee (₹) — leave blank to restore standard / client pricing</label>
+                  <input id="matter-override" type="number" min="0.01" step="0.01" value={customPrice} onChange={e => setCustomPrice(e.target.value)} />
+                  <label htmlFor="matter-price-reason">Reason for change</label>
+                  <input id="matter-price-reason" required maxLength={500} value={priceReason} onChange={e => setPriceReason(e.target.value)} />
+                  <button className="btn btn-primary" disabled={busy}>Save pricing</button>
+                </>}
+              </form>
             )}
             {!data.payments.length ? (
               <p>No payment records for this matter.</p>
@@ -1234,3 +1256,4 @@ export default function MatterPage() {
     </Layout>
   );
 }
+

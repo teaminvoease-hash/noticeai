@@ -6,9 +6,13 @@ router.get(
   "/notice-fee",
   allow("client"),
   wrap(async (req, res) => {
-    const data = await require("./services/pricing").priceFor(
-      req.session.user.id,
-    );
+    const matter = req.query.noticeId === undefined ? undefined :
+      await require("./access").noticeAccess(req, String(req.query.noticeId), true);
+    const { priceFor } = require("./services/pricing");
+    const existing = matter && await require("./models/clientPayment.model").ClientPayment.findOne({
+      clientId: req.session.user.id, noticeId: matter.noticeId, status: "Pending"
+    }).sort({ createdAt: -1 }).lean();
+    const data = existing ? existing.amount : await priceFor(req.session.user.id, matter);
     res.json({ success: true, data });
   }),
 );
@@ -218,3 +222,4 @@ router.post(
   }),
 );
 module.exports = router;
+
